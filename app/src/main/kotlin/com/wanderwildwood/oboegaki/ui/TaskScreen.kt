@@ -32,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -48,7 +50,9 @@ import com.wanderwildwood.oboegaki.R
 import com.wanderwildwood.oboegaki.remind.Reminders
 import com.wanderwildwood.oboegaki.remind.Times
 import com.wanderwildwood.oboegaki.tasks.Due
+import com.wanderwildwood.oboegaki.tasks.Every
 import com.wanderwildwood.oboegaki.tasks.Fields
+import com.wanderwildwood.oboegaki.tasks.Repeat
 import com.wanderwildwood.oboegaki.tasks.Tasks
 import com.wanderwildwood.oboegaki.tasks.day
 import com.wanderwildwood.oboegaki.tasks.local
@@ -85,6 +89,7 @@ fun TaskScreen(list: String, name: String?, onClose: () -> Unit) {
     var due by remember { mutableStateOf(start.due) }
     var priority by remember { mutableStateOf(start.priority) }
     var done by remember { mutableStateOf(start.done) }
+    var repeats by remember { mutableStateOf(start.repeats) }
     var inList by remember { mutableStateOf(list) }
     // With only the phone's own list, its name is left out (GitHub #3).
     val onlyPhone = remember { Tasks.onlyPhone() }
@@ -104,8 +109,9 @@ fun TaskScreen(list: String, name: String?, onClose: () -> Unit) {
     val focusManager = LocalFocusManager.current
     var pickingPriority by remember { mutableStateOf(false) }
     var pickingList by remember { mutableStateOf(false) }
+    var pickingRepeat by remember { mutableStateOf(false) }
 
-    fun fields() = Fields(summary.trim(), description.trimEnd(), due, priority, done)
+    fun fields() = Fields(summary.trim(), description.trimEnd(), due, priority, done, repeats)
 
     fun save() {
         if (deleted || readOnly) return
@@ -127,8 +133,27 @@ fun TaskScreen(list: String, name: String?, onClose: () -> Unit) {
         }
     }
 
+    // Done ticked here does what a tick in the list does: a repeating task moves on to its next
+    // time and stays open, anything else is finished (or opened again).
+    fun tick() {
+        if (!done && repeats != null) {
+            save()
+            val moved = item?.let { Tasks.moveOn(it) }
+            if (moved != null) {
+                val f = moved.task.fields
+                item = moved
+                loaded = f
+                due = f.due
+                done = f.done
+                repeats = f.repeats
+                return
+            }
+        }
+        done = !done
+    }
+
     // A moment after a change.
-    LaunchedEffect(summary, description, due, priority, done, ring, inList) {
+    LaunchedEffect(summary, description, due, priority, done, repeats, ring, inList) {
         delay(1500)
         save()
     }
@@ -152,6 +177,7 @@ fun TaskScreen(list: String, name: String?, onClose: () -> Unit) {
             due = f.due
             priority = f.priority
             done = f.done
+            repeats = f.repeats
         }
     }
 
@@ -229,11 +255,11 @@ fun TaskScreen(list: String, name: String?, onClose: () -> Unit) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(enabled = !readOnly) { done = !done }
+                        .clickable(enabled = !readOnly) { tick() }
                         .padding(start = 8.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CheckboxMMD(checked = done, onCheckedChange = { if (!readOnly) done = !done }, enabled = !readOnly)
+                    CheckboxMMD(checked = done, onCheckedChange = { if (!readOnly) tick() }, enabled = !readOnly)
                     Spacer(Modifier.width(4.dp))
                     TextMMD(text = stringResource(R.string.task_done), style = MaterialTheme.typography.bodyLarge)
                 }
@@ -256,6 +282,11 @@ fun TaskScreen(list: String, name: String?, onClose: () -> Unit) {
                     TextMMD(text = stringResource(R.string.task_ring_here), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(16.dp))
                     SwitchMMD(checked = ring, onCheckedChange = null)
+                }
+            }
+            if (due != null) item(key = "repeat") {
+                SettingRow(stringResource(R.string.task_field_repeat), repeatText(repeats)) {
+                    if (!readOnly) { focusManager.clearFocus(); pickingRepeat = true }
                 }
             }
             item(key = "priority") {
@@ -297,10 +328,23 @@ fun TaskScreen(list: String, name: String?, onClose: () -> Unit) {
             onSet = {
                 // A time set on this phone rings on this phone, as a reminder set here does.
                 if (it?.local() != null && it.key != due?.key) ring = true
+                // A repeat moves the due date on; with no due date, one set here goes too.
+                if (it == null && Repeat.of(repeats) != null) repeats = null
                 due = it
                 pickingDue = false
             },
             onDismiss = { pickingDue = false },
+        )
+    }
+    if (pickingRepeat) {
+        RepeatDialog(
+            current = Repeat.of(repeats),
+            set = repeats != null,
+            onSet = {
+                repeats = it?.rule
+                pickingRepeat = false
+            },
+            onDismiss = { pickingRepeat = false },
         )
     }
     if (pickingPriority) {
@@ -396,4 +440,86 @@ internal fun DueDialog(current: Due?, onSet: (Due?) -> Unit, onDismiss: () -> Un
     }
     if (pickingDay) DateDialog(initial = day, onPick = { day = it }, onDismiss = { pickingDay = false })
     if (pickingTime) TimeDialog(initial = time ?: LocalTime.of(9, 0), onPick = { time = it }, onDismiss = { pickingTime = false })
+}
+
+/** A task's repeat in words: Never, "Every 35 days", or that another app set one Memo can't show. */
+@Composable
+private fun repeatText(rule: String?): String {
+    if (rule == null) return stringResource(R.string.task_repeat_never)
+    val r = Repeat.of(rule) ?: return stringResource(R.string.task_repeat_other)
+    return pluralStringResource(everyPlural(r.every), r.n, r.n)
+}
+
+private fun everyPlural(every: Every) = when (every) {
+    Every.DAYS -> R.plurals.task_repeat_days
+    Every.WEEKS -> R.plurals.task_repeat_weeks
+    Every.MONTHS -> R.plurals.task_repeat_months
+    Every.YEARS -> R.plurals.task_repeat_years
+}
+
+/**
+ * How often a task repeats: every n days, weeks, months or years, n typed. [set]: the task has a
+ * repeat now (perhaps one [current] can't show), which "Don't repeat" takes off.
+ */
+@Composable
+private fun RepeatDialog(current: Repeat?, set: Boolean, onSet: (Repeat?) -> Unit, onDismiss: () -> Unit) {
+    var every by remember { mutableStateOf(current?.every ?: Every.DAYS) }
+    var typed by remember { mutableStateOf((current?.n ?: 1).toString()) }
+    val n = typed.toIntOrNull()?.takeIf { it in 1..Repeat.MAX_INTERVAL }
+
+    EInkDialog(onDismiss = onDismiss) {
+        TextMMD(text = stringResource(R.string.task_field_repeat), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextMMD(text = stringResource(R.string.task_repeat_every), style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.width(12.dp))
+            TextFieldMMD(
+                value = typed,
+                onValueChange = { v -> typed = v.filter(Char::isDigit).take(3) },
+                modifier = Modifier.width(96.dp),
+                textStyle = MaterialTheme.typography.bodyLarge,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        for (unit in Every.entries) {
+            val chosen = unit == every
+            TextMMD(
+                text = stringResource(
+                    when (unit) {
+                        Every.DAYS -> R.string.task_repeat_unit_days
+                        Every.WEEKS -> R.string.task_repeat_unit_weeks
+                        Every.MONTHS -> R.string.task_repeat_unit_months
+                        Every.YEARS -> R.string.task_repeat_unit_years
+                    },
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (chosen) FontWeight.Bold else null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { role = Role.RadioButton; selected = chosen }
+                    .clickable { every = unit }
+                    .padding(vertical = 12.dp),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth()) {
+            OutlinedButtonMMD(onClick = onDismiss, modifier = Modifier.weight(1f).height(48.dp)) {
+                TextMMD(text = stringResource(R.string.remind_cancel), style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(Modifier.width(12.dp))
+            ButtonMMD(
+                onClick = { if (n != null) onSet(Repeat(every, n)) },
+                enabled = n != null,
+                modifier = Modifier.weight(1f).height(48.dp),
+            ) { TextMMD(text = stringResource(R.string.remind_set), style = MaterialTheme.typography.bodySmall) }
+        }
+        if (set) {
+            Spacer(Modifier.height(8.dp))
+            OutlinedButtonMMD(onClick = { onSet(null) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                TextMMD(text = stringResource(R.string.task_repeat_remove), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
 }

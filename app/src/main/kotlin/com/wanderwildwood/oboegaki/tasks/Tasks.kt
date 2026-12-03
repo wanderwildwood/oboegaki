@@ -223,17 +223,22 @@ object Tasks {
      * open; any other is finished.
      */
     fun tick(item: Item) {
-        val now = Instant.now()
-        if (!item.task.fields.done && item.task.repeats != null) {
-            val next = nextOccurrence(item.text)
-            if (next != null) {
-                store.replace(item.list, item.name, stamped(next, now))
-                changed()
-                return
-            }
-        }
-        store.edit(item.list, item.name, item.task.fields.copy(done = !item.task.fields.done), now)
+        if (moveOn(item) != null) return
+        store.edit(item.list, item.name, item.task.fields.copy(done = !item.task.fields.done), Instant.now())
         changed()
+    }
+
+    /**
+     * An open repeating task ticked: moved on to its next time and left open. The task as it is
+     * now, or null when it does not repeat in a way Memo can follow (it is then finished as any
+     * other task is).
+     */
+    fun moveOn(item: Item): Item? {
+        if (item.task.fields.done || item.task.repeats == null) return null
+        val next = nextOccurrence(item.text) ?: return null
+        store.replace(item.list, item.name, stamped(next, Instant.now()))
+        changed()
+        return item(item.list, item.name)
     }
 
     /** A reminder's Done: the task with this UID ticked, if it is still open. */
