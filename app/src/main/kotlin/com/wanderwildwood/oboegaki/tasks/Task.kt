@@ -36,7 +36,8 @@ fun Due.day(zone: ZoneId = ZoneId.systemDefault()): LocalDate = when (this) {
 
 /**
  * What this app reads and writes of a task. Everything else in it is carried along untouched.
- * [priority] is iCalendar's: 0 none, 1 highest, 9 lowest.
+ * [priority] is iCalendar's: 0 none, 1 highest, 9 lowest. [repeats]: its RRULE's value as
+ * written, or null; Memo sets only plain ones ([Repeat]) and keeps any other as it is.
  */
 data class Fields(
     val summary: String,
@@ -44,6 +45,7 @@ data class Fields(
     val due: Due? = null,
     val priority: Int = 0,
     val done: Boolean = false,
+    val repeats: String? = null,
 )
 
 /**
@@ -126,6 +128,7 @@ fun readTask(ical: ICal): Task {
             due = first("DUE")?.let(::parseDue),
             priority = first("PRIORITY")?.value?.trim()?.toIntOrNull()?.coerceIn(0, 9) ?: 0,
             done = done,
+            repeats = first("RRULE")?.value?.trim(),
         ),
         repeats = first("RRULE")?.value?.trim(),
         completed = if (done) first("COMPLETED")?.let(::completedAt) else null,
@@ -155,6 +158,9 @@ fun applyFields(text: String, from: Fields, to: Fields, now: Instant): String {
     if (to.priority != from.priority) {
         ical.set("PRIORITY", if (to.priority == 0) null else "PRIORITY:${to.priority}")
     }
+    if (to.repeats != from.repeats) {
+        ical.set("RRULE", to.repeats?.let { "RRULE:$it" })
+    }
     if (to.done != from.done) {
         if (to.done) {
             ical.set("STATUS", "STATUS:COMPLETED")
@@ -179,6 +185,7 @@ fun newTask(uid: String, fields: Fields, now: Instant): String {
     if (fields.description.isNotEmpty()) lines += "DESCRIPTION:" + escapeText(fields.description)
     fields.due?.let { lines += dueLine(it) }
     if (fields.priority != 0) lines += "PRIORITY:${fields.priority}"
+    fields.repeats?.let { lines += "RRULE:$it" }
     if (fields.done) {
         lines += listOf("STATUS:COMPLETED", "COMPLETED:$stamp", "PERCENT-COMPLETE:100")
     } else {
@@ -229,7 +236,9 @@ fun mergeFields(
         description = (listOf(description).filter { it.isNotEmpty() } + kept).joinToString("\n\n")
     }
     val done = if (local.done == base.done) remote.done else local.done
-    return Fields(summary, description, due, priority, done)
+    // Like done, the side that changed it wins; both changing it is rare enough not to note.
+    val repeats = if (local.repeats == base.repeats) remote.repeats else local.repeats
+    return Fields(summary, description, due, priority, done, repeats)
 }
 
 // ---------------------------------------------------------------- repeating tasks

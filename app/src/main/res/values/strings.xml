@@ -537,6 +537,31 @@
     <string name="task_priority_medium">Medium</string>
     <string name="task_priority_high">High</string>
     <string name="task_repeats_short">Repeats</string>
+    <string name="task_field_repeat">Repeat</string>
+    <string name="task_repeat_never">Never</string>
+    <string name="task_repeat_other">Set in another app</string>
+    <string name="task_repeat_every">Every</string>
+    <string name="task_repeat_unit_days">days</string>
+    <string name="task_repeat_unit_weeks">weeks</string>
+    <string name="task_repeat_unit_months">months</string>
+    <string name="task_repeat_unit_years">years</string>
+    <string name="task_repeat_remove">Don\'t repeat</string>
+    <plurals name="task_repeat_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <plurals name="task_repeat_weeks">
+        <item quantity="one">Every week</item>
+        <item quantity="other">Every %d weeks</item>
+    </plurals>
+    <plurals name="task_repeat_months">
+        <item quantity="one">Every month</item>
+        <item quantity="other">Every %d months</item>
+    </plurals>
+    <plurals name="task_repeat_years">
+        <item quantity="one">Every year</item>
+        <item quantity="other">Every %d years</item>
+    </plurals>
     <string name="task_repeats_moves_on">It repeats. Ticking it moves it on to the next time.</string>
     <string name="task_repeats_finishes">It repeats in a way Memo can\'t follow, so ticking it here finishes it.</string>
     <!-- On a list item held down: it leaves the note and becomes a task in that list -->

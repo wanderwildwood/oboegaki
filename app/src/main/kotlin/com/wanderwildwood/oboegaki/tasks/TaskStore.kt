@@ -279,4 +279,5 @@ fun changedFields(current: Fields, from: Fields, to: Fields) = Fields(
     due = if (to.due?.key != from.due?.key) to.due else current.due,
     priority = if (to.priority != from.priority) to.priority else current.priority,
     done = if (to.done != from.done) to.done else current.done,
+    repeats = if (to.repeats != from.repeats) to.repeats else current.repeats,
 )

@@ -138,6 +138,8 @@ fun fieldsFrom(o: JSONObject, base: Fields? = null, titleNeeded: Boolean = true)
         due = if (o.has("due")) parseDueInput(if (o.isNull("due")) null else o.optString("due")) else base?.due,
         priority = priority,
         done = if (o.has("done")) o.optBoolean("done") else (base?.done ?: false),
+        // The page does not set a repeat; whatever the task has is kept.
+        repeats = base?.repeats,
     )
 }
 
