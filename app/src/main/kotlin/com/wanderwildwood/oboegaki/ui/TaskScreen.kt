@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +69,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 /**
  * One task, to read and change: its title, whether it is done, when it is due and whether it
@@ -468,6 +470,11 @@ private fun RepeatDialog(current: Repeat?, set: Boolean, onSet: (Repeat?) -> Uni
     val n = typed.toIntOrNull()?.takeIf { it in 1..Repeat.MAX_INTERVAL }
 
     EInkDialog(onDismiss = onDismiss) {
+        // The keyboard for the number covers the dialog's buttons on the Kompakt: its Done, or a
+        // tap on a unit, puts it away. Taken here, inside the dialog: the dialog is its own window.
+        val focusManager = LocalFocusManager.current
+        val keyboard = LocalSoftwareKeyboardController.current
+        val putAway = { focusManager.clearFocus(); keyboard?.hide() }
         TextMMD(text = stringResource(R.string.task_field_repeat), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -480,6 +487,7 @@ private fun RepeatDialog(current: Repeat?, set: Boolean, onSet: (Repeat?) -> Uni
                 textStyle = MaterialTheme.typography.bodyLarge,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { putAway() }),
             )
         }
         Spacer(Modifier.height(4.dp))
@@ -499,7 +507,7 @@ private fun RepeatDialog(current: Repeat?, set: Boolean, onSet: (Repeat?) -> Uni
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { role = Role.RadioButton; selected = chosen }
-                    .clickable { every = unit }
+                    .clickable { every = unit; putAway() }
                     .padding(vertical = 12.dp),
             )
         }
