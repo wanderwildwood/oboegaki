@@ -27,6 +27,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,6 +90,8 @@ import com.wanderwildwood.oboegaki.remind.itemAsTask
 import com.wanderwildwood.oboegaki.remind.itemRingsHere
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.lazy.rememberLazyListState
 import kotlinx.coroutines.delay
 
 /**
@@ -633,7 +636,28 @@ private fun Reading(
     val fit = rememberWholeLineFit()
     val bodyStyle = MaterialTheme.typography.bodyLarge
     val headStyle = bodyStyle.copy(fontWeight = FontWeight.Bold)
-    PagedColumn(modifier = Modifier.fillMaxSize().wholeLinePage(fit), showCutRow = true) {
+    // Each item added at the foot pushes "Add an item" down a row, and after a few it was off the
+    // screen with the cursor still in it: the next item was typed unseen. The page now follows,
+    // as the list's own last-page turn does, so the row stays in view under the last items.
+    val listState = rememberLazyListState()
+    var added by remember { mutableStateOf(0) }
+    LaunchedEffect(added, parsed) {
+        if (added == 0) return@LaunchedEffect
+        withFrameNanos { }
+        val info = listState.layoutInfo
+        val row = info.visibleItemsInfo.firstOrNull { it.key == "add" }
+        if (row == null || row.offset + row.size > info.viewportEndOffset) {
+            // To the end first, where the row is sure to be laid out, then back until its foot
+            // is the screen's foot.
+            listState.scrollToItem((info.totalItemsCount - 1).coerceAtLeast(0))
+            withFrameNanos { }
+            val end = listState.layoutInfo
+            val add = end.visibleItemsInfo.firstOrNull { it.key == "add" } ?: return@LaunchedEffect
+            listState.scrollToItem(add.index)
+            listState.scrollBy(-(end.viewportEndOffset - end.viewportStartOffset - add.size).toFloat())
+        }
+    }
+    PagedColumn(modifier = Modifier.fillMaxSize().wholeLinePage(fit), state = listState, showCutRow = true) {
         item(key = "title") {
             TextMMD(
                 text = title,
@@ -710,6 +734,7 @@ private fun Reading(
                     if (adding.isNotBlank()) {
                         onAdd(adding)
                         adding = ""
+                        added++
                     }
                 }),
             )
