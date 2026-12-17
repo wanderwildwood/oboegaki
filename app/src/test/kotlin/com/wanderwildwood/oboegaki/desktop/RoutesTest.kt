@@ -57,13 +57,12 @@ class RoutesTest {
     }
 
     @Test
-    fun onlyThePageItsTypefaceAndPairingAnswerWithoutAToken() {
+    fun onlyThePageAndPairingAnswerWithoutAToken() {
         assertEquals(Gate.PAGE, gate("GET", "/", headers(), valid))
         assertEquals(Gate.PAGE, gate("GET", "/index.html", headers(), valid))
-        for (path in PUBLIC_FILES.keys) assertEquals(Gate.PUBLIC_FILE, gate("GET", path, headers(), valid))
         assertEquals(Gate.PAIR, gate("POST", "/api/pair", headers(), valid))
-        // Only a GET of the typeface; and nothing beside it in that folder.
-        assertEquals(Gate.NO_TOKEN, gate("POST", PUBLIC_FILES.keys.first(), headers(), valid))
+        // The page is set in the computer's own font: no typeface is served, with or without a token.
+        assertEquals(Gate.NO_TOKEN, gate("GET", "/fonts/lato-regular.ttf", headers(), valid))
         assertEquals(Gate.NO_TOKEN, gate("GET", "/fonts/other.ttf", headers(), valid))
         assertEquals(Gate.NO_TOKEN, gate("GET", "/api/pair", headers(), valid))
     }

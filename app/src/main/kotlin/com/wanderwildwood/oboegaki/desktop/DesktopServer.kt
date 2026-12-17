@@ -234,7 +234,6 @@ class DesktopServer(
         when (gate(method.name, session.uri, session.headers) { browsers.check(it) != null }) {
             Gate.BAD_METHOD -> return json(405, JSONObject().put("error", "not allowed"))
             Gate.PAGE -> return servePage(session)
-            Gate.PUBLIC_FILE -> return publicFile(uri)
             Gate.NOTHING -> return newFixedLengthResponse(Response.Status.NO_CONTENT, MIME_PLAINTEXT, "")
             // The one route that answers without a token: it is how a browser gets one.
             Gate.PAIR -> return pair(session)
@@ -310,20 +309,9 @@ class DesktopServer(
             addHeader(
                 "Content-Security-Policy",
                 "default-src 'none'; script-src 'nonce-$nonce'; style-src 'nonce-$nonce'; img-src 'self' blob: data:; media-src blob:; " +
-                    "font-src 'self'; connect-src 'self'$ws; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+                    "connect-src 'self'$ws; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
             )
         }
-    }
-
-    /** The page's typeface, out of the app's own resources (Lato, from MMD). */
-    private fun publicFile(uri: String): Response {
-        val id = when (PUBLIC_FILES[uri]) {
-            "lato_regular" -> com.mudita.mmd.R.font.lato_regular
-            "lato_bold" -> com.mudita.mmd.R.font.lato_bold
-            else -> return json(404, JSONObject().put("error", "not found"))
-        }
-        val bytes = context.resources.openRawResource(id).use { it.readBytes() }
-        return newFixedLengthResponse(Response.Status.OK, "font/ttf", ByteArrayInputStream(bytes), bytes.size.toLong())
     }
 
     private fun pair(session: IHTTPSession): Response {

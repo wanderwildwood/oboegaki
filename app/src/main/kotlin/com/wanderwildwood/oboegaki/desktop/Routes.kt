@@ -42,22 +42,10 @@ val API_ROUTES: Set<Route> = setOf(
     Route("POST", "/api/unpair"),
 )
 
-/**
- * The files served to anyone the address check lets in, as the page is: the typeface the page
- * is set in. A stylesheet's @font-face cannot send the token, and a typeface says nothing about
- * the notes. Path to the font's name in the app's resources (Lato, inside MMD; SIL OFL 1.1).
- */
-val PUBLIC_FILES: Map<String, String> = mapOf(
-    "/fonts/lato-regular.ttf" to "lato_regular",
-    "/fonts/lato-bold.ttf" to "lato_bold",
-)
-
 /** What the server does with a request once its address has been let in. */
 enum class Gate {
     /** The page itself. */
     PAGE,
-    /** One of [PUBLIC_FILES]. */
-    PUBLIC_FILE,
     /** The favicon: nothing. */
     NOTHING,
     /** Exchanging a pairing code for a token: its own checks. */
@@ -81,7 +69,6 @@ fun gate(method: String, rawPath: String, headers: Map<String, String>, tokenVal
     val path = rawPath.trimEnd('/')
     if (method != "GET" && method != "POST") return Gate.BAD_METHOD
     if (method == "GET" && (path == "" || path == "/index.html")) return Gate.PAGE
-    if (method == "GET" && path in PUBLIC_FILES) return Gate.PUBLIC_FILE
     if (path == "/favicon.ico") return Gate.NOTHING
     if (method == "POST" && path == "/api/pair") return Gate.PAIR
     if (!tokenValid(bearerToken(headers["authorization"]))) return Gate.NO_TOKEN

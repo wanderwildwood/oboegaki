@@ -156,12 +156,9 @@ the browser's own token in the header and, for each change, `X-Notes: 1`. Cards 
 
 ## Endpoints
 
-All JSON, all except the first three need the token and `X-Notes: 1` on POST.
+All JSON, all except the first two need the token and `X-Notes: 1` on POST.
 
 - `GET /` the dashboard (one HTML file, no external requests). Carries no data, so no token.
-- `GET /fonts/lato-regular.ttf`, `/fonts/lato-bold.ttf` the page's typeface, Lato (SIL OFL 1.1),
-  out of the app's own resources (it comes inside MMD). No token: a stylesheet's `@font-face`
-  cannot send one, and a typeface says nothing about the notes. Nothing else answers without it.
 - `POST /api/pair` `{code}` -> `{token}` (a new session token for this browser).
 - `GET /ws?token=` WebSocket; the phone sends `{"type":"changed"}` when notes or tasks change;
   pings every 30 s only while a browser is connected; a peer silent for 95 s is dropped.
@@ -206,7 +203,7 @@ one is refused without a token, with a token the phone never gave out, and (POST
 ## The page's look
 
 Messaging's: black on white (a dark theme under the cog, *Auto*, *Light* or *Dark*, kept per
-browser), Lato, the app's name in bold over a 3 px rule, the connection in words beside the cog
+browser), the computer's own font (`system-ui`), the app's name in bold over a 3 px rule, the connection in words beside the cog
 ("connecting…", "live", "reconnecting…", "the phone did not answer"). Ctrl/Cmd+F or `/` goes to
 the search box; in an open note Ctrl/Cmd+F is the browser's own find. Esc closes the cog's panel
 and an open note. Cards are kept, in ink: a thin black border, a thicker one under the pointer.
