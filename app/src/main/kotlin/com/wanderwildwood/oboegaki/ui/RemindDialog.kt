@@ -58,6 +58,7 @@ import com.mudita.mmd.components.time.rememberTimeInputMMDState
 import com.wanderwildwood.oboegaki.R
 import com.wanderwildwood.oboegaki.notes.reminderAt
 import com.wanderwildwood.oboegaki.notes.reminderTime
+import com.wanderwildwood.oboegaki.remind.Notifier
 import com.wanderwildwood.oboegaki.remind.Times
 import java.time.Instant
 import java.time.LocalDate
@@ -101,6 +102,7 @@ fun RemindDialog(
     fun fullScreenAllowed() = android.os.Build.VERSION.SDK_INT < 34 ||
         context.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()
     var fullScreen by remember { mutableStateOf(fullScreenAllowed()) }
+    var notifications by remember { mutableStateOf(!Notifier.isOff(context)) }
     // Read again on coming back from the permission's page.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -108,6 +110,7 @@ fun RemindDialog(
             if (event == Lifecycle.Event.ON_RESUME) {
                 exact = exactAllowed()
                 fullScreen = fullScreenAllowed()
+                notifications = !Notifier.isOff(context)
             }
         }
         lifecycle.addObserver(observer)
@@ -122,6 +125,7 @@ fun RemindDialog(
             note = stringResource(if (current != null && !here) R.string.remind_elsewhere else R.string.remind_this_phone),
             exact = exact,
             fullScreen = fullScreen,
+            notifications = notifications,
             past = past,
             setLabel = stringResource(if (current != null && !here) R.string.remind_set_here else R.string.remind_set),
             sideways = rememberShortWindow(),
@@ -143,6 +147,7 @@ fun RemindDialog(
                     )
                 }
             },
+            onAllowNotifications = { runCatching { context.startActivity(Notifier.settings(context)) } },
             onCancel = onDismiss,
             onSet = {
                 val at = day.atTime(time)
@@ -179,6 +184,7 @@ internal fun RemindLayout(
     note: String,
     exact: Boolean,
     fullScreen: Boolean,
+    notifications: Boolean,
     past: Boolean,
     setLabel: String,
     sideways: Boolean,
@@ -186,6 +192,7 @@ internal fun RemindLayout(
     onPickTime: () -> Unit,
     onAllowExact: () -> Unit,
     onAllowFullScreen: () -> Unit,
+    onAllowNotifications: () -> Unit,
     onCancel: () -> Unit,
     onSet: () -> Unit,
     onRemove: (() -> Unit)?,
@@ -206,6 +213,14 @@ internal fun RemindLayout(
         }
     }
     val warnings: @Composable () -> Unit = {
+        if (!notifications) {
+            Spacer(Modifier.height(8.dp))
+            TextMMD(text = stringResource(R.string.remind_notifications_off), style = MaterialTheme.typography.labelSmall)
+            Spacer(Modifier.height(6.dp))
+            OutlinedButtonMMD(onClick = onAllowNotifications, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                TextMMD(text = stringResource(R.string.remind_allow_notifications), style = MaterialTheme.typography.bodySmall)
+            }
+        }
         if (!exact) {
             Spacer(Modifier.height(8.dp))
             TextMMD(text = stringResource(R.string.remind_exact), style = MaterialTheme.typography.labelSmall)
@@ -214,7 +229,9 @@ internal fun RemindLayout(
                 TextMMD(text = stringResource(R.string.remind_allow), style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (!fullScreen) {
+        // The full screen comes with a notification, so it waits for those; the dialog has room
+        // for two of these at most.
+        if (notifications && !fullScreen) {
             Spacer(Modifier.height(8.dp))
             TextMMD(text = stringResource(R.string.remind_full_screen), style = MaterialTheme.typography.labelSmall)
             Spacer(Modifier.height(6.dp))

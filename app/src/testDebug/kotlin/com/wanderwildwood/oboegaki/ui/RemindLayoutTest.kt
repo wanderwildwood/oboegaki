@@ -43,7 +43,7 @@ class RemindLayoutTest {
     private val statusBar = 24.dp
 
     /** How far the lowest of the dialog's controls runs past the window's foot, in dp; 0 or less fits. */
-    private fun overrun(width: Dp, height: Dp, sideways: Boolean, textScale: Float = 1f): Float {
+    private fun overrun(width: Dp, height: Dp, sideways: Boolean, textScale: Float = 1f, notifications: Boolean = true): Float {
         val window = height - statusBar
         rule.setContent {
             val density = LocalDensity.current
@@ -62,12 +62,15 @@ class RemindLayoutTest {
                                     day = "Tomorrow",
                                     time = "18:30",
                                     note = "It rings on this phone, not on any other the note is on.",
-                                    exact = false,
+                                    // One warning in each case: alarms, or notifications.
+                                    exact = !notifications,
                                     fullScreen = true,
+                                    notifications = notifications,
                                     past = true,
                                     setLabel = "Set",
                                     sideways = sideways,
                                     onPickDay = {}, onPickTime = {}, onAllowExact = {}, onAllowFullScreen = {},
+                                    onAllowNotifications = {},
                                     onCancel = {}, onSet = {}, onRemove = {}, onCalendar = {},
                                 )
                             }
@@ -85,6 +88,16 @@ class RemindLayoutTest {
     @Test fun uprightTheOneColumnFits() {
         val over = overrun(360.dp, 600.dp, sideways = false)
         assertTrue("upright, the dialog runs $over dp past the window", over <= 0f)
+    }
+
+    @Test fun uprightTheNotificationsWarningFits() {
+        val over = overrun(360.dp, 600.dp, sideways = false, notifications = false)
+        assertTrue("upright, the dialog runs $over dp past the window", over <= 0f)
+    }
+
+    @Test fun sidewaysTheNotificationsWarningFits() {
+        val over = overrun(600.dp, 360.dp, sideways = true, notifications = false)
+        assertTrue("sideways, the dialog runs $over dp past the window", over <= 0f)
     }
 
     @Test fun sidewaysTheOneColumnRunsPastTheFoot() {

@@ -178,6 +178,9 @@ object Reminders {
             schedule(context, null, now)
             return@synchronized
         }
+        // Made as soon as there is something to ring, not when it rings: Android 13 on asks to
+        // allow notifications only once the app has a channel, and until then nothing can ring.
+        Notifier.channel(context)
         val zone = ZoneId.systemDefault()
         // A folder that cannot be read just now, a card out, a mount offline, its leave taken
         // back, reads as an empty one; nothing in it is taken as gone while that is so.

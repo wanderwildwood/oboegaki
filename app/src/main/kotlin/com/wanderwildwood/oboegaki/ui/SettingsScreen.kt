@@ -43,6 +43,7 @@ import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 import com.wanderwildwood.oboegaki.R
+import com.wanderwildwood.oboegaki.remind.Notifier
 import com.wanderwildwood.oboegaki.remind.Reminders
 import com.wanderwildwood.oboegaki.tasks.Tasks
 import com.wanderwildwood.oboegaki.notes.Keeping
@@ -135,6 +136,7 @@ fun SettingsScreen(
         android.os.Build.VERSION.SDK_INT < 34 ||
             context.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()
     }
+    val notificationsOff = remember(checks) { Notifier.isOff(context) }
     val keptFolder = remember(preferences.folder) { folderName(preferences.folder, context.contentResolver) }
     val locked by Locks.list.collectAsState()
     var hasPin by remember { mutableStateOf(Locks.hasPin()) }
@@ -401,6 +403,13 @@ fun SettingsScreen(
                 }
             }
             desktopSyncRows()
+            if (hasReminders && notificationsOff) {
+                item {
+                    SettingRow(stringResource(R.string.remind_notifications_off), stringResource(R.string.remind_allow_notifications)) {
+                        runCatching { context.startActivity(Notifier.settings(context)) }
+                    }
+                }
+            }
             // Android 14 on takes the full screen away from an app installed from a file.
             if (hasReminders && !fullScreenOn) {
                 item {

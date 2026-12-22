@@ -6,6 +6,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import com.wanderwildwood.oboegaki.MainActivity
 import com.wanderwildwood.oboegaki.R
@@ -34,6 +36,17 @@ object Notifier {
             },
         )
     }
+
+    /** Whether to say that notifications are off, so no reminder can ring ([saysOff]). */
+    fun isOff(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        return saysOff(manager.areNotificationsEnabled(), Build.VERSION.SDK_INT, manager.notificationChannels.isNotEmpty())
+    }
+
+    /** The phone's own page for this app's notifications. */
+    fun settings(context: Context): Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * Rings for [rec]. [words]: the start of a note whose reminder it is. [late]: it could not
@@ -119,3 +132,10 @@ object Notifier {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 }
+
+/**
+ * Notifications are off and worth a warning. On Android 13 and later they start off, and Android
+ * asks when the app makes its first channel: until it has one ([hasChannel]), nobody has said no.
+ */
+internal fun saysOff(enabled: Boolean, sdk: Int, hasChannel: Boolean): Boolean =
+    !enabled && (sdk < 33 || hasChannel)
