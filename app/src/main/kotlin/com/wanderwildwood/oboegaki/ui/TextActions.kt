@@ -4,6 +4,7 @@ import com.wanderwildwood.oboegaki.R
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -61,6 +62,7 @@ fun Modifier.textActions(value: TextFieldValue? = null, onValue: ((TextFieldValu
     val update by rememberUpdatedState(onValue)
     val writable = value != null && onValue != null
     val view = LocalView.current
+    val keep = remember { if (drawsItsOwnOverflow(context.packageManager)) Int.MAX_VALUE else KEEP }
     // This app never offers itself.
     val notShown = NOT_SHOWN + context.packageName
     val apps = remember {
@@ -118,7 +120,7 @@ fun Modifier.textActions(value: TextFieldValue? = null, onValue: ((TextFieldValu
                 writable && component.key is ProcessTextKey -> false
                 component.key is ProcessTextKey && component is TextContextMenuItem && component.label in hiddenLabels -> false
                 component !is TextContextMenuItem -> false // separators: the bar has no room for them
-                kept[0] < KEEP -> { kept[0]++; true }
+                kept[0] < keep -> { kept[0]++; true }
                 else -> { folded += component; false }
             }
         }
@@ -198,6 +200,13 @@ private const val KEEP = 2
  * dictionary that duplicates Define, and EinkBro has no setting to withdraw it.
  */
 private val NOT_SHOWN = setOf("info.plateaukao.einkbro")
+
+/**
+ * KompaktOS is LineageOS, whose bar has a ⋮ of its own, so nothing needs folding there. Any other
+ * system is taken for Mudita's: an item folded needlessly costs a press, one left out is gone.
+ */
+private fun drawsItsOwnOverflow(packages: PackageManager): Boolean =
+    packages.hasSystemFeature("org.lineageos.android")
 
 /** Menu entries of this file's own, so the filter above does not take them out again. */
 private data class Action(val index: Int)
