@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.style.TextOverflow
 import com.wanderwildwood.oboegaki.desktop.DesktopSync
 import com.wanderwildwood.oboegaki.today.Entry
 import com.wanderwildwood.oboegaki.sync.HomeAccount
@@ -630,6 +631,7 @@ private fun App(capture: MutableState<Capture?>) {
                 style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(androidx.compose.ui.Modifier.height(4.dp))
             com.mudita.mmd.components.text.TextMMD(
