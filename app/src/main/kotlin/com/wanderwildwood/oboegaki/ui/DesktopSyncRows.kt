@@ -39,6 +39,7 @@ import com.wanderwildwood.oboegaki.R
 import com.wanderwildwood.oboegaki.desktop.DesktopSync
 import com.wanderwildwood.oboegaki.desktop.Network
 import com.wanderwildwood.oboegaki.notes.Notes
+import com.wanderwildwood.oboegaki.notes.SyncApps
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
@@ -84,8 +85,16 @@ fun LazyListScope.desktopSyncRows() {
         val failure = remember(running) { if (running) null else Notes.preferences.takeDesktopFailure() }
         val restricted = remember(running) { Keepalive.backgroundRestricted(context) }
         when (desktopWarning(running, failure != null, restricted)) {
-            DesktopWarning.RESTRICTED -> SettingRow(stringResource(R.string.desktop_restricted), stringResource(R.string.desktop_restricted_what)) {
-                runCatching { context.startActivity(Keepalive.appInfo(context)) }
+            DesktopWarning.RESTRICTED -> {
+                // DuraSpeed is MuditaOS's, and so is the Battery Manager in Developer options.
+                val mudita = remember { SyncApps.hasDuraSpeed(context) }
+                val what = stringResource(R.string.desktop_restricted_what)
+                SettingRow(
+                    stringResource(R.string.desktop_restricted),
+                    if (mudita) what + " " + stringResource(R.string.desktop_restricted_mudita) else what,
+                ) {
+                    runCatching { context.startActivity(Keepalive.appInfo(context)) }
+                }
             }
             DesktopWarning.STOPPED -> SettingRow(stringResource(R.string.desktop_stopped), stringResource(R.string.desktop_stopped_what, failure ?: "")) {
                 DesktopSync.start(context)
