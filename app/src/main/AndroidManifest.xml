@@ -13,7 +13,8 @@
          (Supernote's have no camera) gets notes without the buttons for voice or scanning. -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
-    <!-- So a recording carries on with the screen off; Android requires a notification. -->
+    <!-- So a recording, and turning it into words, carry on with the screen off; Android
+         requires a notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Keeps the processor, not the screen, awake while recording and while hearing. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -233,10 +234,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- The microphone while recording; then, or on its own, dataSync while a recording is
+             turned into words or the speech model downloads. -->
         <service
             android:name=".hearing.RecordService"
             android:exported="false"
-            android:foregroundServiceType="microphone" />
+            android:foregroundServiceType="microphone|dataSync" />
 
         <!-- Desktop Sync after a reboot or an update: started again if it was left on. Both
              broadcasts may start a foreground service from the background on Android 12. -->

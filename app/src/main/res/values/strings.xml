@@ -272,6 +272,9 @@
     <string name="record_note">It keeps recording with the screen off. Stopping makes it a note.</string>
     <string name="record_channel">Recording</string>
     <string name="record_notification">Recording a voice note</string>
+    <!-- The same notification once the recording has stopped: making its note, writing its words -->
+    <string name="record_notification_working">Finishing a voice note</string>
+    <string name="record_notification_model">Downloading the speech model</string>
     <string name="cd_play">Play</string>
     <string name="cd_pause">Pause</string>
     <!-- %1$s is a length, e.g. "1:05" -->

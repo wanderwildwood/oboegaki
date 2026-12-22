@@ -6,7 +6,9 @@ import com.wanderwildwood.oboegaki.notes.Notes
 import com.wanderwildwood.oboegaki.notes.inFolder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -22,8 +24,9 @@ import java.util.concurrent.Executors
  * unless another language was chosen in the settings; see [Speech].
  *
  * Hearing takes about as long as the recording did, on the Kompakt. It happens in the
- * background, one at a time, and whatever was waiting when the app last closed is picked up
- * when it opens. Until then the note holds the recording alone.
+ * background, one at a time, kept going by [RecordService] when the app is left, and whatever
+ * was waiting when the app last closed is picked up when it opens. Until then the note holds the
+ * recording alone.
  */
 object Voice {
 
@@ -46,6 +49,13 @@ object Voice {
     /** Set when the microphone could not be opened, or the recording could not be kept. */
     private val _failed = MutableStateFlow(false)
     val failed: StateFlow<Boolean> = _failed
+
+    /**
+     * How much is under way: a recording from its first second until its note is made, and each
+     * round of hearing. [RecordService] stays up until this is nothing.
+     */
+    private val _jobs = MutableStateFlow(0)
+    val jobs: StateFlow<Int> = _jobs
 
     private var recorder: Recorder? = null
     /** The sound being recorded now, left alone by [retryPending] until it is finished. */
@@ -92,7 +102,15 @@ object Voice {
         val r = Recorder(
             full = full(context),
             onSecond = { _recording.value = it },
-            onFinished = { file, ok -> worker.execute { keep(file, ok) } },
+            onFinished = { file, ok ->
+                worker.execute {
+                    try {
+                        keep(file, ok)
+                    } finally {
+                        _jobs.update { it - 1 }
+                    }
+                }
+            },
         )
         // Marked from the start: a recording cut short by the app being killed or the phone
         // switched off is found and kept the next time the app opens, not left as a sound
@@ -103,7 +121,9 @@ object Voice {
             dir.mkdirs()
             marker.writeText("1")
         }
+        _jobs.update { it + 1 }
         if (!r.start(wav, context.getSystemService(android.media.AudioManager::class.java))) {
+            _jobs.update { it - 1 }
             under = null
             marker.delete()
             _failed.value = true
@@ -209,17 +229,23 @@ object Voice {
             return
         }
         // What is left to do: hear the WAV, and put the words in this note under this link.
-        File(dir, "$stamp.target").writeText("$notePath\n$audioPath\n")
+        writeWhole(File(dir, "$stamp.target"), "$notePath\n$audioPath\n")
         marker.delete()
         if (open) _made.value = notePath
         refreshHearing()
         Notes.afterEdit()
-        if (open) catchUp(app)
+        if (open) hearAll()
     }
 
-    /** Hear every recording still waiting. */
+    /** Hear every recording still waiting. Called with the app on screen, so its service may start. */
     fun catchUp(context: Context) {
         init(context)
+        hearAll()
+        if (anyWaiting(dir.list().orEmpty().toList(), under?.nameWithoutExtension)) RecordService.work(app)
+    }
+
+    private fun hearAll() {
+        _jobs.update { it + 1 }
         worker.execute {
             val lock = app.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "oboegaki:hearing")
@@ -237,6 +263,7 @@ object Voice {
             } finally {
                 if (lock.isHeld) lock.release()
                 refreshHearing()
+                _jobs.update { it - 1 }
             }
         }
     }
@@ -264,7 +291,7 @@ object Voice {
         // Put under the recording's link, in its note or in whichever note holds the link now.
         // No note holds it (deleted to the trash, say): the words are kept and tried again.
         if (text.isNotEmpty() && !Notes.addUnder(notePath, "![[$audioPath]]", text)) {
-            if (heard.exists() || runCatching { heard.writeText(text) }.isSuccess) wav.delete()
+            if (heard.exists() || runCatching { writeWhole(heard, text) }.isSuccess) wav.delete()
             return
         }
         heard.delete()
@@ -296,6 +323,27 @@ object Voice {
 internal fun stillRecording(wav: File, under: File?, now: Long): Boolean =
     (under != null && wav.name == under.name) ||
         (wav.exists() && now - wav.lastModified() in 0 until RECENT_MS)
+
+/**
+ * Whether [names], the files in the voice folder, hold a recording still to be made into a note or
+ * heard. Not the one under way ([under], its name without the ending), nor one heard already whose
+ * words are waiting for a note to go in: trying that one again takes no time.
+ */
+internal fun anyWaiting(names: List<String>, under: String?): Boolean = names.any { name ->
+    val stem = name.substringBeforeLast('.')
+    when {
+        name.endsWith(".pending") -> stem != under
+        name.endsWith(".target") -> "$stem.heard" !in names
+        else -> false
+    }
+}
+
+/** [text] in [file], whole or not at all, should the app be ended partway through writing. */
+internal fun writeWhole(file: File, text: String) {
+    val new = File(file.path + ".new")
+    new.writeText(text)
+    if (!new.renameTo(file)) throw IOException("could not write ${file.name}")
+}
 
 /** How long after its last write a recording is still taken for one under way. */
 internal const val RECENT_MS = 10_000L

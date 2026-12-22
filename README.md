@@ -308,8 +308,9 @@ and the SHA-256 of the certificate it is signed with; any other caller is `refus
 - `ACCESS_NETWORK_STATE`, to notice the phone is back on a network, so what was changed
   without one goes up then.
 - `RECORD_AUDIO`, asked the first time the microphone is pressed and not before.
-  `FOREGROUND_SERVICE` and `WAKE_LOCK`, so a recording carries on with the screen off; Android
-  shows a notification while it does.
+  `FOREGROUND_SERVICE` and `WAKE_LOCK`, so a recording carries on with the screen off, and so do
+  turning it into words and downloading another language's speech model; Android shows a
+  notification while they do.
 - No camera permission: a camera app takes the photograph.
 - `SCHEDULE_EXACT_ALARM`, so a reminder rings on the minute; `RECEIVE_BOOT_COMPLETED`, to set
   reminders again after a restart; `USE_FULL_SCREEN_INTENT`, for the reminder over the lock

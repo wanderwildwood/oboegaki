@@ -62,6 +62,8 @@ object Speech {
         if (::app.isInitialized) return
         app = context.applicationContext
         _chosen.value = Notes.preferences.speechLanguage
+        // What is left of a download the app was ended in the middle of; the next starts over.
+        worker.execute { File(model.path + ".part").delete() }
     }
 
     private val _chosen = MutableStateFlow("en")
@@ -104,6 +106,8 @@ object Speech {
         cancelled = false
         _state.value = State.Downloading(language, 0)
         worker.execute { download(language) }
+        // Goes on when the app is left; the language is chosen with the app on screen.
+        RecordService.work(app)
     }
 
     private fun download(language: String) {
