@@ -59,6 +59,7 @@ a voice note heard and written down, a page photographed and handed to the scann
   note; an article or page shared with its name becomes a note called that, holding a Markdown
   link to it. New note and Record are shortcuts on the icon; a Markdown or text file opened
   from Files is shown, and kept as a note if you want it.
+  *Note* in the selected-text menu can be switched off in Settings.
 - **Pictures** shared from a gallery, a camera app or Files become a note that shows them, in
   grays at the width of the screen, with the pictures beside it (`![[Picture 2026-10-05
   1412.jpg]]`); or they are scanned, each one a page of the same PDF.

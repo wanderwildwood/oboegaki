@@ -43,6 +43,7 @@ import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 import com.wanderwildwood.oboegaki.R
+import com.wanderwildwood.oboegaki.SelectionEntry
 import com.wanderwildwood.oboegaki.remind.Notifier
 import com.wanderwildwood.oboegaki.remind.Reminders
 import com.wanderwildwood.oboegaki.tasks.Tasks
@@ -384,6 +385,27 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.width(16.dp))
                     SwitchMMD(checked = listEnter, onCheckedChange = null)
+                }
+            }
+            item {
+                var inMenu by remember { mutableStateOf(SelectionEntry.shown(context)) }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { role = Role.Switch; toggleableState = ToggleableState(inMenu) }
+                        .clickable {
+                            SelectionEntry.show(context, !inMenu)
+                            inMenu = SelectionEntry.shown(context)
+                        }
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        TextMMD(text = stringResource(R.string.selection_entry_title), style = MaterialTheme.typography.bodyLarge)
+                        TextMMD(text = stringResource(R.string.selection_entry_note), style = MaterialTheme.typography.labelSmall)
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    SwitchMMD(checked = inMenu, onCheckedChange = null)
                 }
             }
             item {

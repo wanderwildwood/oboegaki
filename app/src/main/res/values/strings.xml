@@ -643,6 +643,8 @@
     <!-- /shared-about -->
     <string name="list_enter_title">New line in a list starts a new item</string>
     <string name="list_enter_note">Press Enter on an empty item to end the list.</string>
+    <string name="selection_entry_title">“Note” in the selected-text menu</string>
+    <string name="selection_entry_note">Shows when you select text in another app. Sharing to Memo works either way.</string>
     <string name="settings_dark">Dark mode</string>
     <string name="page_arrow_previous">Previous page</string>
     <string name="page_arrow_next">Next page</string>
