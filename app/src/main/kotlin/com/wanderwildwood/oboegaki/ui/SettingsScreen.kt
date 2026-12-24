@@ -340,7 +340,7 @@ fun SettingsScreen(
                 }
                 Keeping.NOWHERE -> Unit
             }
-            item {
+            if (!DarkMode.phoneDecides(context)) item {
                 SettingRow(
                     stringResource(R.string.text_size_title),
                     stringResource(when (TextSize.level.intValue) { 0 -> R.string.text_size_small; 2 -> R.string.text_size_large; else -> R.string.text_size_medium }),
@@ -408,7 +408,7 @@ fun SettingsScreen(
                     SwitchMMD(checked = inMenu, onCheckedChange = null)
                 }
             }
-            item {
+            if (DarkMode.ownSwitch(context)) item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

@@ -1,5 +1,6 @@
 package com.wanderwildwood.oboegaki
 
+import com.wanderwildwood.oboegaki.ui.DarkMode
 import com.wanderwildwood.oboegaki.ui.DarkSelection
 import android.Manifest
 import android.content.Intent
@@ -169,7 +170,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Notes.init(this)
-        TextSize.load(Notes.preferences)
+        // KompaktOS sets the text size for the whole phone; the size kept here waits for a phone that does not.
+        if (!DarkMode.phoneDecides(this)) TextSize.load(Notes.preferences)
         turner.set(Notes.preferences.turnWithPhone)
         Notes.purgeSoon()
         Tasks.init(this)
