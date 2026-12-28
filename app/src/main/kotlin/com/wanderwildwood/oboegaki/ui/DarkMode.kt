@@ -351,7 +351,7 @@ object DarkMode {
      * Home any app can take them. A debuggable build of this app also hears Home signed with a debug key.
      * Null when there is no telling just now: Home is installed but its provider is not to be found
      * (as while Home is being updated), or its certificate cannot be read. [at] is the provider asked:
-     * Home's dark switch, or another of Home's (the Min look's, `MinLook.HOME`).
+     * Home's dark switch, or another of Home's (the Min look's, named in MinLook).
      */
     fun isHome(context: Context, at: Uri = HOME): Boolean? {
         val pm = context.packageManager
