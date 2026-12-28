@@ -55,7 +55,6 @@ import androidx.core.content.FileProvider
 import com.mudita.mmd.components.buttons.ButtonMMD
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.text.TextMMD
-import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 import com.wanderwildwood.oboegaki.FilesGetContent
 import com.wanderwildwood.oboegaki.R
 import com.wanderwildwood.oboegaki.notes.Notes
