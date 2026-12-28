@@ -169,6 +169,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The volume buttons set the sound this app plays, also while nothing is playing.
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         Notes.init(this)
         // KompaktOS sets the text size for the whole phone; the size kept here waits for a phone that does not.
         if (!DarkMode.phoneDecides(this)) TextSize.load(Notes.preferences)
