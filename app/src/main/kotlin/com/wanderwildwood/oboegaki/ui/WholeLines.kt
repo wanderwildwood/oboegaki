@@ -105,19 +105,18 @@ fun wholeLineRuns(text: String, layout: TextLayoutResult, room: Float, gap: Floa
 /**
  * Where to cut: runs of lines, each at most [room] pixels tall with [gap] beside it, so every
  * page holds whole lines. [lineBottoms] is each line's bottom, measured from the text's top.
- * Every run holds at least one line. (The About pages' aboutLineGroups, shared-about fefc0c8.)
+ * Every run holds at least one line. The runs are filled from the end of the text (29 Dec 2026), so
+ * the short one comes first, under what stands above the text, and the last page is a full one.
  */
 fun wholeLineGroups(lineBottoms: List<Float>, gap: Float, room: Float): List<IntRange> {
-    val groups = mutableListOf<IntRange>()
-    var start = 0
-    var top = 0f
-    while (start < lineBottoms.size) {
-        val limit = room - gap
-        var end = start
-        while (end + 1 < lineBottoms.size && lineBottoms[end + 1] - top <= limit) end++
-        groups.add(start..end)
-        top = lineBottoms[end]
-        start = end + 1
+    val groups = ArrayDeque<IntRange>()
+    fun top(line: Int) = if (line == 0) 0f else lineBottoms[line - 1]
+    var end = lineBottoms.lastIndex
+    while (end >= 0) {
+        var start = end
+        while (start > 0 && lineBottoms[end] - top(start - 1) <= room - gap) start--
+        groups.addFirst(start..end)
+        end = start - 1
     }
     return groups
 }
