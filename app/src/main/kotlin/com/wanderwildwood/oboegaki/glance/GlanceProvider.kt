@@ -14,8 +14,8 @@ import java.security.MessageDigest
  * What this app shows on the lock screen, handed to Glance (com.wanderwildwood.hitome), which
  * draws it there. The same file in every app that takes part.
  *
- * It answers Glance alone - any other caller gets nothing - and says nothing at all while this
- * app's own "on the lock screen" setting is off. One row per line: `heading` (first row only,
+ * It answers Glance alone - any other caller is refused with a SecurityException - and says nothing
+ * at all while this app's own "on the lock screen" setting is off. One row per line: `heading` (first row only,
  * optional), `lead` (a short left column: a time, a temperature), `text`, `bold`, and `more`.
  */
 abstract class GlanceProvider : ContentProvider() {
@@ -48,7 +48,9 @@ abstract class GlanceProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         val context = context ?: return null
-        if (!fromGlance(context)) return null
+        // Refused out loud (InkApps review, 29 Dec 2026): an empty answer looked, from outside, like a
+        // provider anyone may read. Glance itself reads this inside a try.
+        if (!fromGlance(context)) throw SecurityException("Only Glance may read this")
         val cursor = MatrixCursor(COLUMNS)
         if (enabled(context)) {
             try {
