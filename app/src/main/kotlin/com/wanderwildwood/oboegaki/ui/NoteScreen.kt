@@ -5,20 +5,24 @@ import android.content.ComponentName
 import android.content.Intent
 import android.provider.CalendarContract
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,18 +31,24 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -49,48 +59,44 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
 import com.wanderwildwood.oboegaki.MainActivity
 import com.wanderwildwood.oboegaki.R
+import com.wanderwildwood.oboegaki.hearing.Voice
 import com.wanderwildwood.oboegaki.notes.Keeping
 import com.wanderwildwood.oboegaki.notes.Line
 import com.wanderwildwood.oboegaki.notes.Notes
-import com.wanderwildwood.oboegaki.notes.addTask
-import com.wanderwildwood.oboegaki.notes.hasTasks
-import com.wanderwildwood.oboegaki.notes.lines
-import com.wanderwildwood.oboegaki.notes.toggle
-import com.wanderwildwood.oboegaki.notes.toggleTaskLine
-import com.wanderwildwood.oboegaki.notes.continueList
-import com.wanderwildwood.oboegaki.notes.recordingOn
-import com.wanderwildwood.oboegaki.notes.scanOn
-import com.wanderwildwood.oboegaki.notes.pictureOn
-import com.wanderwildwood.oboegaki.notes.reminderText
-import com.mudita.mmd.components.buttons.OutlinedButtonMMD
-import com.wanderwildwood.oboegaki.notes.embeds
-import com.wanderwildwood.oboegaki.notes.isArchived
-import com.wanderwildwood.oboegaki.notes.folders
-import com.wanderwildwood.oboegaki.notes.moveTarget
-import com.wanderwildwood.oboegaki.hearing.Voice
 import com.wanderwildwood.oboegaki.notes.Reminder
+import com.wanderwildwood.oboegaki.notes.addTask
+import com.wanderwildwood.oboegaki.notes.continueList
+import com.wanderwildwood.oboegaki.notes.embeds
+import com.wanderwildwood.oboegaki.notes.folders
 import com.wanderwildwood.oboegaki.notes.frontMatter
 import com.wanderwildwood.oboegaki.notes.frontMatterHead
+import com.wanderwildwood.oboegaki.notes.hasTasks
+import com.wanderwildwood.oboegaki.notes.isArchived
 import com.wanderwildwood.oboegaki.notes.itemReminder
+import com.wanderwildwood.oboegaki.notes.lines
+import com.wanderwildwood.oboegaki.notes.moveTarget
 import com.wanderwildwood.oboegaki.notes.noteReminder
+import com.wanderwildwood.oboegaki.notes.pictureOn
+import com.wanderwildwood.oboegaki.notes.recordingOn
+import com.wanderwildwood.oboegaki.notes.reminderText
+import com.wanderwildwood.oboegaki.notes.removeLine
+import com.wanderwildwood.oboegaki.notes.scanOn
+import com.wanderwildwood.oboegaki.notes.toggle
+import com.wanderwildwood.oboegaki.notes.toggleTaskLine
 import com.wanderwildwood.oboegaki.notes.withItemReminder
 import com.wanderwildwood.oboegaki.notes.withNoteReminder
 import com.wanderwildwood.oboegaki.notes.withoutReminder
 import com.wanderwildwood.oboegaki.remind.NoteLink
 import com.wanderwildwood.oboegaki.remind.Reminders
-import com.wanderwildwood.oboegaki.notes.removeLine
-import com.wanderwildwood.oboegaki.tasks.Tasks
 import com.wanderwildwood.oboegaki.remind.itemAsTask
 import com.wanderwildwood.oboegaki.remind.itemRingsHere
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.lazy.rememberLazyListState
+import com.wanderwildwood.oboegaki.tasks.Tasks
 import kotlinx.coroutines.delay
 
 /**
@@ -685,6 +691,7 @@ private fun Reading(
                         modifier = Modifier
                             .fillMaxWidth()
                             // A long press asks what to do with the item: a reminder, or to make it a task.
+                            .semantics { role = Role.Checkbox; toggleableState = ToggleableState(line.done) }
                             .combinedClickable(onClick = { onToggle(line.index) }, onLongClick = { onHold(line.index) })
                             .padding(start = (line.indent.length * 8).dp, top = 2.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -692,7 +699,7 @@ private fun Reading(
                         // The box takes its own press as well as the row: MMD's checkbox hands its
                         // click handler a lambda even when given null, so a null here swallowed every
                         // tap on the box itself and only the words ticked anything.
-                        CheckboxMMD(checked = line.done, onCheckedChange = { onToggle(line.index) })
+                        CheckboxMMD(checked = line.done, onCheckedChange = { onToggle(line.index) }, modifier = Modifier.clearAndSetSemantics {})
                         Spacer(Modifier.width(8.dp))
                         val itemAt = itemReminder(line.text)
                         TextMMD(text = withoutReminder(line.text), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
