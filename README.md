@@ -80,7 +80,8 @@ a voice note heard and written down, a page photographed and handed to the scann
   [Tasks](#tasks).
 - **On the lock screen**, through [Glance](https://github.com/wanderwildwood/hitome), what is due
   today, then the pinned notes, each with its first open items under its title, so a pinned
-  note can hold standing reminders that need no date.
+  note can hold standing reminders that need no date. As KompaktOS's sleep screen, Glance lists as
+  many more of the items as there is room for.
 
 ## Desktop Sync
 

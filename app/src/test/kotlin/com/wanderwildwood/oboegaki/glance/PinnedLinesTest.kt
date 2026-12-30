@@ -51,6 +51,24 @@ class PinnedLinesTest {
     }
 
     @Test
+    fun moreRoomIsFilledFromTheFirstNoteDown() {
+        val six = "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e\n- [ ] f"
+        val notes = listOf(PinnedNote("N1.md", six), PinnedNote("N2.md", six))
+        fun with(extra: Int) = shown(pinnedLines(notes, emptySet(), words, extra))
+        assertEquals(listOf("[Notes]|N1", "•|a", "•|b", "•|c", "•|d", "and 2 more|2", "N2", "•|a", "•|b", "•|c", "and 3 more|3"), with(1))
+        assertEquals(listOf("[Notes]|N1", "•|a", "•|b", "•|c", "•|d", "•|e", "•|f", "N2", "•|a", "•|b", "•|c", "and 3 more|3"), with(2))
+        assertEquals("and 2 more|2", with(3).last())
+        assertEquals("•|f", with(4).last())
+        // Never more rows than there was room for, and with no room the same as before.
+        for (n in 0..9) assertEquals(true, with(n).size <= with(0).size + n)
+        assertEquals(shown(pinnedLines(notes, emptySet(), words)), with(0))
+        // The same past the overall cap, where a note had been one line.
+        val many = (1..5).map { PinnedNote("M$it.md", six) }
+        val before = pinnedLines(many, emptySet(), words).size
+        for (n in 0..25) assertEquals(true, pinnedLines(many, emptySet(), words, n).size <= before + n)
+    }
+
+    @Test
     fun pastTheOverallCapANoteIsOneLineAgain() {
         val four = "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d"
         val notes = (1..4).map { PinnedNote("N$it.md", four) }

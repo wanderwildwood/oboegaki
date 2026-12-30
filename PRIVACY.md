@@ -24,8 +24,9 @@ Memo collects nothing about you and has no analytics, ads or tracking of any kin
   handed to Glance, and a copy on a server from before the lock is deleted there by the next sync.
   The PIN is kept nowhere; without it they cannot be opened, by anyone.
 - **Today and pinned notes on the lock screen** (what is due today, and each pinned note's title
-  and first open items) are handed to Glance, only when it is on the phone and the setting is on;
-  they go no further.
+  and first open items) are handed to Glance, only when it is on the phone and the setting is on.
+  If you choose Glance for KompaktOS's sleep screen, they stay on the screen while the phone
+  sleeps, with more of the open items when there is room. They go no further.
 - **Desktop Sync** is off until you switch it on in Settings, and only runs while it is on. While
   it runs, the phone itself serves your notes and tasks, in full, to a browser that has the link
   or the six-digit code. Nothing goes through any server of ours or anyone's: the browser talks
