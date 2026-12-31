@@ -838,49 +838,6 @@ private fun RemoteFolderDialog(current: String, title: String, note: String, onD
 }
 
 /**
- * The first screen, before there is anywhere to keep a note: three ways, one under another, and
- * a line on what each one means.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SetupScreen(onNextcloud: () -> Unit, onWebDav: () -> Unit, onFolder: () -> Unit, onAbout: () -> Unit) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            TopAppBarMMD(
-                title = { TextMMD(text = stringResource(R.string.app_name)) },
-                actions = { BarButton(Icons.Info, stringResource(R.string.cd_about), onAbout) },
-            )
-        },
-    ) { contentPadding ->
-        PagedColumn(modifier = Modifier.fillMaxSize().padding(contentPadding), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 12.dp)) {
-            item {
-                Spacer(Modifier.height(20.dp))
-                TextMMD(text = stringResource(R.string.setup_where), style = MaterialTheme.typography.titleMedium)
-            }
-            item { SetupChoice(stringResource(R.string.setup_nextcloud), stringResource(R.string.setup_nextcloud_note), filled = true, onClick = onNextcloud) }
-            item { SetupChoice(stringResource(R.string.setup_webdav), stringResource(R.string.setup_webdav_note), filled = false, onClick = onWebDav) }
-            item { SetupChoice(stringResource(R.string.setup_folder), stringResource(R.string.setup_folder_note), filled = false, onClick = onFolder) }
-        }
-    }
-}
-
-/** One way to keep notes on the first screen: its button, and a line on what it means. */
-@Composable
-private fun SetupChoice(label: String, note: String, filled: Boolean, onClick: () -> Unit) {
-    Column {
-        Spacer(Modifier.height(20.dp))
-        if (filled) {
-            ButtonMMD(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) { TextMMD(text = label) }
-        } else {
-            OutlinedButtonMMD(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) { TextMMD(text = label) }
-        }
-        Spacer(Modifier.height(8.dp))
-        TextMMD(text = note, style = MaterialTheme.typography.labelSmall)
-    }
-}
-
-/**
  * Signing in to a Nextcloud. The first choice is the typed one: the server address, the user
  * name and an app password made in Nextcloud's security settings. Test asks the server and says
  * in plain words what is wrong; Sign in does the same and keeps the account when it is good.

@@ -119,10 +119,15 @@
     <string name="setup_where">Where should notes be kept?</string>
     <string name="setup_nextcloud">Nextcloud</string>
     <string name="setup_nextcloud_note">Kept on your Nextcloud and on this phone. They open without a signal, and notes can be shared with other people on the same Nextcloud.</string>
+    <string name="setup_nextcloud_short">Kept on your Nextcloud and on this phone</string>
     <string name="setup_webdav">A WebDAV server</string>
     <string name="setup_webdav_note">Kept on any server or storage service that offers WebDAV, and on this phone. They open without a signal; sharing with other people is Nextcloud\'s alone.</string>
+    <string name="setup_webdav_short">Kept on that server and on this phone</string>
     <string name="setup_folder">A folder on this phone</string>
     <string name="setup_folder_note">Plain files in a folder you choose. If another app syncs that folder, such as Syncthing or Obsidian, the notes go wherever it takes them.</string>
+    <string name="setup_folder_short">Plain files in a folder you choose</string>
+    <string name="setup_meaning">What each choice means</string>
+    <string name="setup_meaning_title">The choices</string>
 
     <!-- ============================================================ -->
     <!-- Signing in -->
