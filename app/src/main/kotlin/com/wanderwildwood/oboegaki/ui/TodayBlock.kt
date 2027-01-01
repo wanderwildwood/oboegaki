@@ -191,6 +191,7 @@ fun MoveDialog(
     entry: Entry,
     onMove: (day: LocalDate, due: Due?) -> Unit,
     onClear: () -> Unit,
+    onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var picking by remember { mutableStateOf(false) }
@@ -215,19 +216,44 @@ fun MoveDialog(
         return
     }
     EInkDialog(onDismiss = onDismiss) {
-        TextMMD(text = stringResource(R.string.today_move_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        TextMMD(
+            text = entry.title.ifBlank { stringResource(R.string.task_untitled) },
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         Spacer(Modifier.height(8.dp))
+        TextMMD(text = stringResource(R.string.today_move_title), style = MaterialTheme.typography.bodyMedium)
         MoveChoice(stringResource(R.string.today_tomorrow)) { onMove(today.plusDays(1), null) }
         MoveChoice(stringResource(R.string.today_next_week)) { onMove(today.plusWeeks(1), null) }
         MoveChoice(stringResource(R.string.today_pick)) { picking = true }
+        val deletes = when (entry) {
+            is Entry.OfTask -> !entry.readOnly
+            is Entry.OfNote -> entry.isItem
+        }
+        if (deletes) {
+            DottedRule(start = 0.dp)
+            DeleteChoice(onDelete)
+        }
+    }
+}
+
+/** Delete in a held row's dialog, after a second tap: there is no Undo where a task goes from. */
+@Composable
+internal fun DeleteChoice(onDelete: () -> Unit) {
+    val armed = rememberArmed()
+    MoveChoice(stringResource(if (armed.value) R.string.note_delete_confirm else R.string.cd_delete), bold = armed.value) {
+        if (armed.value) onDelete() else armed.value = true
     }
 }
 
 @Composable
-private fun MoveChoice(words: String, onClick: () -> Unit) {
+internal fun MoveChoice(words: String, bold: Boolean = false, onClick: () -> Unit) {
     TextMMD(
         text = words,
         style = MaterialTheme.typography.bodyLarge,
+        fontWeight = if (bold) FontWeight.Bold else null,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
     )
 }

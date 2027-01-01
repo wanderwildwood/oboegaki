@@ -32,6 +32,8 @@ a voice note heard and written down, a page photographed and handed to the scann
   the same notes open as they are in Obsidian or any editor on a computer.
 - **Lists** are ordinary `- [ ] milk` lines. A note with tasks in it opens as a list: a tick is
   one tap, and an item is added from the foot without opening the keyboard over the list.
+  Hold an item to delete it (*Undo* waits under the list), change its words, move it up or down,
+  set a reminder, or make it a task.
 - **Voice notes.** The microphone starts recording at once and keeps going with the screen
   off. Stopping makes a note with the recording beside it, linked the way Obsidian links
   (`![[Voice 2026-10-03 0742.m4a]]`), and plays it in place. Then the phone listens to it and
@@ -250,7 +252,8 @@ ticked in Nextcloud's Tasks app and in Thunderbird, and one added there turns up
 else is needed on the phone, DAVx5 included.
 
 - A task has a title, a due day or day and time, a priority, notes, and its list. A tick is one
-  tap; a task opens to be changed; Delete asks twice. Under a list's opened *Done* tasks,
+  tap; a task opens to be changed; Delete asks twice. Hold a task
+  to make it due today, tomorrow or another day, or to delete it, without opening it. Under a list's opened *Done* tasks,
   *Delete the done tasks* deletes them all at once, also asking twice. *New list* makes another list on the
   Nextcloud, and *New tasks go in*, in the settings, says which one new tasks go to. *Delete this
   list*, at the end of one of your own Nextcloud lists, deletes the list and its tasks, also asking

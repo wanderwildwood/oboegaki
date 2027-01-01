@@ -91,4 +91,36 @@ class ChecklistTest {
         assertEquals(listOf("Garden.jpg"), embeds(withPicture("words", "Garden.jpg")))
         assertEquals("Garden.jpg", pictureOn(withPicture("words", "Garden.jpg").lines().last { it.isNotBlank() }))
     }
+
+    @Test
+    fun aDeletedItemGoesBackWhereItWas() {
+        val gone = removeLine(list, 2)
+        assertEquals(list, insertLine(gone, 2, "  - [x] oat"))
+        // The list got shorter meanwhile: at its end, before the closing newline.
+        assertEquals("- [ ] a\n- [ ] b\n", insertLine("- [ ] a\n", 9, "- [ ] b"))
+        assertEquals("- [ ] a\n- [ ] b", insertLine("- [ ] a", 9, "- [ ] b"))
+        assertEquals("- [ ] b\n", insertLine("", 0, "- [ ] b").trimEnd('\n') + "\n")
+    }
+
+    @Test
+    fun newWordsKeepTheBoxTheIndentAndTheReminder() {
+        assertEquals("# Groceries\n- [ ] milk\n  - [x] rye\n* [ ] bread\nnot a task\n", withItemWords(list, 2, " rye "))
+        assertEquals("- [ ] tea ⏰ 2026-10-08 17:00", withItemWords("- [ ] milk ⏰ 2026-10-08 17:00", 0, "tea"))
+        assertEquals("- [ ] tea", withItemWords("- [ ]", 0, "tea"))
+        assertEquals(list, withItemWords(list, 4, "x"))
+    }
+
+    @Test
+    fun anItemMovesWithWhatIsUnderIt() {
+        val t = "- [ ] a\n  - [ ] a1\n- [ ] b\n- [ ] c\n"
+        assertEquals("- [ ] b\n- [ ] a\n  - [ ] a1\n- [ ] c\n" to 1, moveItem(t, 0, up = false))
+        assertEquals("- [ ] b\n- [ ] a\n  - [ ] a1\n- [ ] c\n" to 0, moveItem(t, 2, up = true))
+        assertEquals("- [ ] a\n  - [ ] a1\n- [ ] c\n- [ ] b\n" to 3, moveItem(t, 2, up = false))
+        // The ends, an only child, and a heading between are where it stops.
+        assertEquals(null, moveItem(t, 0, up = true))
+        assertEquals(null, moveItem(t, 3, up = false))
+        assertEquals(null, moveItem(t, 1, up = true))
+        assertEquals(null, moveItem(t, 1, up = false))
+        assertEquals(null, moveItem("- [ ] a\n# x\n- [ ] b", 2, up = true))
+    }
 }

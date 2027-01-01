@@ -383,6 +383,10 @@ fun ListScreen(
                 TodayActions.clear(context, entry)
                 holding = null
             },
+            onDelete = {
+                TodayActions.delete(context, entry)
+                holding = null
+            },
             onDismiss = { holding = null },
         )
     }

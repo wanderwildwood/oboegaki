@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -54,11 +56,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mudita.mmd.components.buttons.ButtonMMD
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.text.TextMMD
@@ -77,9 +82,11 @@ import com.wanderwildwood.oboegaki.notes.folders
 import com.wanderwildwood.oboegaki.notes.frontMatter
 import com.wanderwildwood.oboegaki.notes.frontMatterHead
 import com.wanderwildwood.oboegaki.notes.hasTasks
+import com.wanderwildwood.oboegaki.notes.insertLine
 import com.wanderwildwood.oboegaki.notes.isArchived
 import com.wanderwildwood.oboegaki.notes.itemReminder
 import com.wanderwildwood.oboegaki.notes.lines
+import com.wanderwildwood.oboegaki.notes.moveItem
 import com.wanderwildwood.oboegaki.notes.moveTarget
 import com.wanderwildwood.oboegaki.notes.noteReminder
 import com.wanderwildwood.oboegaki.notes.pictureOn
@@ -90,6 +97,7 @@ import com.wanderwildwood.oboegaki.notes.scanOn
 import com.wanderwildwood.oboegaki.notes.toggle
 import com.wanderwildwood.oboegaki.notes.toggleTaskLine
 import com.wanderwildwood.oboegaki.notes.withItemReminder
+import com.wanderwildwood.oboegaki.notes.withItemWords
 import com.wanderwildwood.oboegaki.notes.withNoteReminder
 import com.wanderwildwood.oboegaki.notes.withoutReminder
 import com.wanderwildwood.oboegaki.remind.NoteLink
@@ -228,6 +236,9 @@ fun NoteScreen(
     var reminding by remember { mutableStateOf<Int?>(null) }
     // The item held down, by its line: what to do with it.
     var holding by remember { mutableStateOf<Int?>(null) }
+    // The item whose words are being changed, and the last one deleted, until something else is done.
+    var rewording by remember { mutableStateOf<Line.Task?>(null) }
+    var removed by remember { mutableStateOf<Removed?>(null) }
     val reminderVersion by Reminders.version.collectAsStateWithLifecycle()
     val hasCalendar = remember {
         context.packageManager.resolveActivity(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI), 0) != null
@@ -320,7 +331,10 @@ fun NoteScreen(
                                 body = TextFieldValue(text, TextRange(cursor))
                             }
                         } else {
-                            BarButton(Icons.Edit, stringResource(R.string.cd_edit)) { writing = true }
+                            BarButton(Icons.Edit, stringResource(R.string.cd_edit)) {
+                                removed = null
+                                writing = true
+                            }
                         }
                         // Sharing is Nextcloud's, and needs something there to share.
                         if (Notes.preferences.keeping == Keeping.NEXTCLOUD && (body.text.isNotBlank() || title.isNotBlank())) {
@@ -364,16 +378,32 @@ fun NoteScreen(
                     onRemind = { reminding = -1 },
                 )
             } else {
-                Reading(
+                // Undo sits under the page, so the list does not jump when an item goes.
+                Box(Modifier.weight(1f)) { Reading(
                     title = title,
                     folder = at.substringBeforeLast('/', ""),
                     hearing = at in hearing,
                     text = body.text,
-                    onToggle = { index -> body = body.copy(text = toggle(body.text, index)) },
-                    onAdd = { item -> body = body.copy(text = addTask(body.text, item)) },
+                    onToggle = { index ->
+                        removed = null
+                        body = body.copy(text = toggle(body.text, index))
+                    },
+                    onAdd = { item ->
+                        removed = null
+                        body = body.copy(text = addTask(body.text, item))
+                    },
                     onRemind = { line -> reminding = line },
                     onHold = { line -> holding = line },
-                )
+                ) }
+                removed?.let { gone ->
+                    UndoRow(gone.name) {
+                        removed = null
+                        body = body.copy(text = insertLine(body.text, gone.line, gone.raw))
+                        save()
+                        // One set on another phone goes back to ringing only there.
+                        if (gone.elsewhere != null) Reminders.unclaim(context, at, gone.name, gone.elsewhere)
+                    }
+                }
             }
         }
     }
@@ -446,8 +476,27 @@ fun NoteScreen(
         } else {
             val toList = remember { Tasks.init(context); Tasks.defaultList() }
             EInkDialog(onDismiss = { holding = null }) {
-                TextMMD(text = withoutReminder(item.text), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                TextMMD(
+                    text = withoutReminder(item.text),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Spacer(Modifier.height(4.dp))
+                // Gone at one tap, as a list in a shop needs; Undo waits under the list.
+                MenuRow(stringResource(R.string.cd_delete)) {
+                    holding = null
+                    val raw = body.text.split('\n')[line]
+                    val elsewhere = itemReminder(item.text)?.takeIf { !itemRingsHere(context, at, item) }
+                    body = body.copy(text = removeLine(body.text, line))
+                    save()
+                    removed = Removed(line, raw, withoutReminder(item.text), elsewhere)
+                }
+                MenuRow(stringResource(R.string.item_edit)) {
+                    holding = null
+                    rewording = item
+                }
                 MenuRow(stringResource(R.string.note_remind)) {
                     holding = null
                     reminding = line
@@ -456,14 +505,57 @@ fun NoteScreen(
                 // on both lists, and its reminder goes with it rather than ringing twice.
                 MenuRow(stringResource(R.string.item_to_tasks, toList.name)) {
                     holding = null
+                    removed = null
                     // It rings as a task where it rang as an item: on this phone if it was set here.
                     val ringsHere = itemRingsHere(context, at, item)
                     body = body.copy(text = removeLine(body.text, line))
                     save()
                     Tasks.add(toList.id, itemAsTask(item), ring = ringsHere)
                 }
+                // The dialog stays up while the item moves, so a few places are a few taps.
+                val tasks = lines(body.text).filterIsInstance<Line.Task>()
+                if (tasks.size > 1) {
+                    val higher = remember(body.text, line) { moveItem(body.text, line, up = true) }
+                    val lower = remember(body.text, line) { moveItem(body.text, line, up = false) }
+                    fun put(to: Pair<String, Int>) {
+                        removed = null
+                        body = body.copy(text = to.first)
+                        holding = to.second
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButtonMMD(onClick = { higher?.let(::put) }, enabled = higher != null, modifier = Modifier.weight(1f).height(48.dp)) {
+                            TextMMD(text = stringResource(R.string.item_up), style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextMMD(
+                            text = stringResource(R.string.item_place, tasks.indexOfFirst { it.index == line } + 1, tasks.size),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedButtonMMD(onClick = { lower?.let(::put) }, enabled = lower != null, modifier = Modifier.weight(1f).height(48.dp)) {
+                            TextMMD(text = stringResource(R.string.item_down), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
             }
         }
+    }
+
+    rewording?.let { item ->
+        WordsDialog(
+            words = withoutReminder(item.text),
+            onSet = { words ->
+                rewording = null
+                removed = null
+                // A sync may have moved the item meanwhile, or taken it: then the words are added.
+                val now = lines(body.text).filterIsInstance<Line.Task>()
+                val found = now.firstOrNull { it.index == item.index && it.text == item.text } ?: now.firstOrNull { it.text == item.text }
+                body = body.copy(text = if (found != null) withItemWords(body.text, found.index, words) else addTask(body.text, words))
+                save()
+            },
+            onDismiss = { rewording = null },
+        )
     }
 
     reminding?.let { line ->
@@ -512,6 +604,66 @@ fun NoteScreen(
                 onClick = { said = null },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { TextMMD(text = stringResource(R.string.about_close), style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+}
+
+/** A deleted item, kept for Undo: its line, [elsewhere] the reminder on it when another phone rings it. */
+private class Removed(val line: Int, val raw: String, val name: String, val elsewhere: String?)
+
+@Composable
+private fun UndoRow(name: String, onUndo: () -> Unit) {
+    Column {
+        DottedRule(start = 0.dp)
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextMMD(
+                text = stringResource(R.string.item_deleted, name),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(12.dp))
+            OutlinedButtonMMD(onClick = onUndo, modifier = Modifier.height(48.dp)) {
+                TextMMD(text = stringResource(R.string.item_undo), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+/** One item's words, changed without opening the whole note to be written in. */
+@Composable
+private fun WordsDialog(words: String, onSet: (String) -> Unit, onDismiss: () -> Unit) {
+    var typed by remember { mutableStateOf(TextFieldValue(words, TextRange(words.length))) }
+    val field = remember { FocusRequester() }
+    val set = { if (typed.text.isNotBlank()) onSet(typed.text.trim()) }
+    EInkDialog(onDismiss = onDismiss) {
+        TextMMD(text = stringResource(R.string.item_edit), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        // Asked from inside the dialog, a frame after it is drawn: the field is in its own window.
+        val keyboardNow = LocalSoftwareKeyboardController.current
+        LaunchedEffect(Unit) {
+            withFrameNanos { }
+            runCatching { field.requestFocus() }
+            keyboardNow?.show()
+        }
+        Spacer(Modifier.height(8.dp))
+        TextFieldMMD(
+            value = typed,
+            onValueChange = { typed = if ('\n' in it.text) it.copy(text = it.text.replace('\n', ' ')) else it },
+            modifier = Modifier.fillMaxWidth().focusRequester(field),
+            maxLines = 3,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { set() }),
+        )
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth()) {
+            OutlinedButtonMMD(onClick = onDismiss, modifier = Modifier.weight(1f).height(48.dp)) {
+                TextMMD(text = stringResource(R.string.remind_cancel), style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(Modifier.width(12.dp))
+            ButtonMMD(onClick = { set() }, enabled = typed.text.isNotBlank(), modifier = Modifier.weight(1f).height(48.dp)) {
+                TextMMD(text = stringResource(R.string.item_save), style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
@@ -645,6 +797,7 @@ private fun Reading(
     // screen with the cursor still in it: the next item was typed unseen. The page now follows,
     // as the list's own last-page turn does, so the row stays in view under the last items.
     val listState = rememberLazyListState()
+    val wasList = remember { parsed.any { it is Line.Task } }
     var added by remember { mutableStateOf(0) }
     LaunchedEffect(added, parsed) {
         if (added == 0) return@LaunchedEffect
@@ -728,7 +881,8 @@ private fun Reading(
             }
         }
         // A list grows from its foot; a note that is not a list is added to with the pencil.
-        if (parsed.any { it is Line.Task }) item(key = "add") {
+        // One whose last item was just deleted is still a list.
+        if (wasList || parsed.any { it is Line.Task }) item(key = "add") {
             TextFieldMMD(
                 value = adding,
                 onValueChange = { adding = it.replace("\n", "") },

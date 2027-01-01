@@ -108,6 +108,14 @@ object Reminders {
         syncSoon(context)
     }
 
+    /** Not this phone's after all: an item deleted and put back, whose reminder another phone rings. */
+    fun unclaim(context: Context, path: String, key: String, at: String) {
+        synchronized(lock) {
+            store(context, load(context).filterNot { it.path == path && it.key == key && it.at == at })
+        }
+        syncSoon(context)
+    }
+
     /**
      * A task's reminder set on this phone: it rings here at the task's due time, wherever the
      * task was made, and follows the due time if it is moved, here or on the server.

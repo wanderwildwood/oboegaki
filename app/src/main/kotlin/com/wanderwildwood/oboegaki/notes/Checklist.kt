@@ -68,6 +68,61 @@ fun removeLine(text: String, index: Int): String {
     return all.joinToString("\n")
 }
 
+/** [line] put back at [index], as when a deleted item is wanted after all: at the end if the note is shorter now. */
+fun insertLine(text: String, index: Int, line: String): String {
+    val all = text.split('\n').toMutableList()
+    // The note's closing newline stays its last character.
+    val end = if (all.last().isEmpty()) all.lastIndex else all.size
+    all.add(index.coerceIn(0, end), line)
+    return all.joinToString("\n")
+}
+
+/** The task on line [index] saying [words] instead. Its box, its indent and its reminder stay. */
+fun withItemWords(text: String, index: Int, words: String): String {
+    val all = text.split('\n').toMutableList()
+    val line = all.getOrNull(index) ?: return text
+    val match = TASK.matchEntire(line) ?: return text
+    val at = itemReminder(match.groupValues[3])
+    all[index] = line.substring(0, match.groups[3]!!.range.first).trimEnd() + " " + words.replace('\n', ' ').trim()
+    val said = all.joinToString("\n")
+    return if (at == null) said else withItemReminder(said, index, at)
+}
+
+/**
+ * The task on line [index] moved past the one above it ([up]) or below it, each taking the items
+ * indented under it along. Returns the new text and the task's new line, or null when there is
+ * none to pass: a heading, a blank line or the item it is indented under ends the list.
+ */
+fun moveItem(text: String, index: Int, up: Boolean): Pair<String, Int>? {
+    val parsed = lines(text)
+    val item = parsed.getOrNull(index) as? Line.Task ?: return null
+    fun depth(i: Int): Int? = (parsed.getOrNull(i) as? Line.Task)?.indent?.length
+    val own = item.indent.length
+    // The line after the last one indented under the item on line [from].
+    fun end(from: Int): Int {
+        var i = from + 1
+        while ((depth(i) ?: -1) > own) i++
+        return i
+    }
+    val first: Int
+    val second: Int
+    if (up) {
+        var i = index - 1
+        while ((depth(i) ?: -1) > own) i--
+        if (depth(i) != own) return null
+        first = i
+        second = index
+    } else {
+        first = index
+        second = end(index)
+        if (depth(second) != own) return null
+    }
+    val stop = end(second)
+    val all = text.split('\n')
+    val moved = all.subList(0, first) + all.subList(second, stop) + all.subList(first, second) + all.subList(stop, all.size)
+    return moved.joinToString("\n") to if (up) first else first + (stop - second)
+}
+
 /**
  * Turn the line the cursor is on into a task, or back into plain text. Returns the new text and
  * how far the cursor moved, so it stays on the same word.
