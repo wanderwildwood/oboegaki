@@ -487,6 +487,9 @@
     <string name="tasks_none">No tasks. A list item in a note stays in the note until you hold it and choose Move to Tasks.</string>
     <string name="tasks_all_done">Everything here is done.</string>
     <string name="today_heading">Today</string>
+    <!-- Under Today, what is due after it: a line that opens and closes -->
+    <string name="coming_show">Coming up · %1$d</string>
+    <string name="coming_hide">Coming up · %1$d · hide</string>
     <string name="today_add">Add for today</string>
     <string name="today_overdue">Overdue · %1$s</string>
     <string name="today_move_title">Move to</string>

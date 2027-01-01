@@ -69,6 +69,30 @@ fun gather(notes: List<Note>, tasks: List<Shown>, today: LocalDate): List<Entry>
     return out.sortedWith(order)
 }
 
+/**
+ * What is due after [today], soonest first, in the days it falls on: the open tasks, the unticked
+ * items and the notes' own reminders. Days with nothing due are not in it.
+ */
+fun comingUp(notes: List<Note>, tasks: List<Shown>, today: LocalDate): Map<LocalDate, List<Entry>> {
+    val out = mutableListOf<Entry>()
+    val named = !onlyPhoneList(tasks)
+    for (s in tasks) {
+        for (item in s.items) {
+            val f = item.task.fields
+            if (f.done || f.due == null || !f.due.day().isAfter(today)) continue
+            out += Entry.OfTask(item, if (named) s.list.name else "", s.list.readOnly)
+        }
+    }
+    for (note in notes) {
+        if (note.path == ARCHIVE_FOLDER || note.path.startsWith("$ARCHIVE_FOLDER/")) continue
+        for (r in reminders(note.text)) {
+            val at = reminderTime(r.at) ?: continue
+            if (!r.done && at.toLocalDate().isAfter(today)) out += Entry.OfNote(note.path, note.title, r)
+        }
+    }
+    return out.sortedWith(order).groupBy { it.day }
+}
+
 /** Soonest first; a task due on a day, with no time, at the end of its day; then by title. */
 private val order = compareBy<Entry>({ it.at ?: it.day.atTime(23, 59) }, { it.title.lowercase() })
 

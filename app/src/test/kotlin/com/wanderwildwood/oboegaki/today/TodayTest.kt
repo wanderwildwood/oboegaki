@@ -51,6 +51,36 @@ class TodayTest {
     }
 
     @Test
+    fun whatIsDueLaterIsGroupedByItsDaySoonestFirst() {
+        val tasks = listOf(
+            Shown(
+                list,
+                listOf(
+                    item("Next week", Due.Day(today.plusDays(7))),
+                    item("Call Tomas Reyes", Due.At(today.plusDays(1).atTime(17, 0), null)),
+                    item("Bins out", Due.Day(today)),
+                    item("Pay rent", Due.Day(today.minusDays(2))),
+                    item("Already done", Due.Day(today.plusDays(1)), done = true),
+                    item("No date", null),
+                ),
+            ),
+        )
+        val notes = listOf(
+            note("Shopping.md", "- [ ] jam ⏰ 2026-11-10 10:00\n- [x] milk ⏰ 2026-11-10 08:00\n- [ ] oats ⏰ 2026-11-09 09:30"),
+            note("Ada Whitlock.md", "---\nreminder: 2026-11-16 15:00\n---\nAsk about the hives"),
+            note("Archive/Gone.md", "- [ ] filed ⏰ 2026-11-12 09:00"),
+        )
+        val coming = comingUp(notes, tasks, today).mapValues { (_, due) -> due.map { it.title } }
+        assertEquals(
+            listOf(
+                today.plusDays(1) to listOf("jam", "Call Tomas Reyes"),
+                today.plusDays(7) to listOf("Ada Whitlock", "Next week"),
+            ),
+            coming.toList(),
+        )
+    }
+
+    @Test
     fun theListNameIsLeftOutWhenThePhonesListIsTheOnlyOne() {
         val due = listOf(item("Bins out", Due.Day(today)))
         val alone = gather(emptyList(), listOf(Shown(list, due)), today).single() as Entry.OfTask

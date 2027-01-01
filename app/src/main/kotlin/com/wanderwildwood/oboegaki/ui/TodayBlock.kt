@@ -49,10 +49,14 @@ import java.time.LocalDate
 /**
  * Today, at the top of the notes list: what is due today or overdue from the tasks, the checklist
  * items and the notes, then a line to add a task for today by typing its name. A tap opens the
- * task or the note; the box ticks; a hold moves it to another day.
+ * task or the note; the box ticks; a hold moves it to another day. What is due later waits under
+ * it, folded to one line until that line is pressed.
  */
 fun LazyListScope.todayItems(
     entries: List<Entry>,
+    coming: Map<LocalDate, List<Entry>>,
+    comingOpen: Boolean,
+    onComing: () -> Unit,
     onOpen: (Entry) -> Unit,
     onTick: (Entry) -> Unit,
     onHold: (Entry) -> Unit,
@@ -70,12 +74,37 @@ fun LazyListScope.todayItems(
         item(key = "today:" + entryKey(entry)) { TodayRow(entry, onOpen, onTick, onHold) }
     }
     item(key = "today-add") { QuickAdd(onAdd) }
+    if (coming.isNotEmpty()) {
+        item(key = "coming") {
+            TextMMD(
+                text = stringResource(if (comingOpen) R.string.coming_hide else R.string.coming_show, coming.values.sumOf { it.size }),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onComing).padding(horizontal = 20.dp, vertical = 14.dp),
+            )
+        }
+        if (comingOpen) {
+            for ((day, due) in coming) {
+                item(key = "coming-day:$day") {
+                    TextMMD(
+                        text = Times.relativeDay(LocalContext.current, day),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 2.dp),
+                    )
+                }
+                for (entry in due) {
+                    item(key = "coming:" + entryKey(entry)) { TodayRow(entry, onOpen, onTick, onHold) }
+                }
+            }
+        }
+    }
     item(key = "today-rule") { DottedRule(start = 20.dp) }
 }
 
 private fun entryKey(e: Entry): String = when (e) {
     is Entry.OfTask -> "t/${e.item.list}/${e.item.name}"
-    is Entry.OfNote -> "n/${e.path}/${e.reminder.key}/${e.reminder.at}"
+    is Entry.OfNote -> "n/${e.path}/${e.reminder.key}/${e.reminder.at}/${e.reminder.line}"
 }
 
 @OptIn(ExperimentalFoundationApi::class)

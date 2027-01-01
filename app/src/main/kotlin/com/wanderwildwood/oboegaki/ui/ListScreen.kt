@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wanderwildwood.oboegaki.tasks.Tasks
 import com.wanderwildwood.oboegaki.today.Entry
 import com.wanderwildwood.oboegaki.today.TodayActions
+import com.wanderwildwood.oboegaki.today.comingUp
 import com.wanderwildwood.oboegaki.today.gather
 import java.time.LocalDate
 import androidx.compose.ui.semantics.Role
@@ -128,6 +130,8 @@ fun ListScreen(
     }
     val showToday = !searching && showing == Showing.ALL
     val today = remember(notes, taskLists) { gather(notes, taskLists, LocalDate.now()) }
+    val coming = remember(notes, taskLists) { comingUp(notes, taskLists, LocalDate.now()) }
+    var comingOpen by rememberSaveable { mutableStateOf(false) }
     var holding by remember { mutableStateOf<Entry?>(null) }
 
     if (searching) {
@@ -306,6 +310,9 @@ fun ListScreen(
                     if (showToday) {
                         todayItems(
                             today,
+                            coming,
+                            comingOpen,
+                            onComing = { comingOpen = !comingOpen },
                             onOpen = onOpenToday,
                             onTick = { TodayActions.tick(context, it) },
                             onHold = { holding = it },
