@@ -855,11 +855,13 @@ private fun Reading(
                         CheckboxMMD(checked = line.done, onCheckedChange = { onToggle(line.index) }, modifier = Modifier.clearAndSetSemantics {})
                         Spacer(Modifier.width(8.dp))
                         val itemAt = itemReminder(line.text)
-                        TextMMD(text = withoutReminder(line.text), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
-                        // The time it rings, while it still can: a ticked item's reminder is over.
-                        if (itemAt != null && !line.done) {
-                            Spacer(Modifier.width(8.dp))
-                            ReminderLabel(itemAt, onClick = { onRemind(line.index) }, modifier = Modifier.padding(vertical = 6.dp))
+                        // The time it rings, while it still can: a ticked item's reminder is over. Under
+                        // the words: beside them it left a long item a few letters' width.
+                        Column(Modifier.weight(1f)) {
+                            TextMMD(text = withoutReminder(line.text), style = MaterialTheme.typography.bodyLarge)
+                            if (itemAt != null && !line.done) {
+                                ReminderLabel(itemAt, onClick = { onRemind(line.index) }, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
+                            }
                         }
                     }
                     is Line.Text -> if (scanOn(line.text) != null) {
