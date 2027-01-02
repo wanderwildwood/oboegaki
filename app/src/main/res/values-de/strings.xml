@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Memo</string>
+    <!-- Shortcut on a long press of the icon: opens straight into a blank note -->
+    <string name="new_note_label">Neue Notiz</string>
+    <!-- In other apps' share menus and selected-text menus, beside Copy and Define: one word, as they are -->
+    <string name="share_label">Notiz</string>
+
+    <!-- Read aloud by a screen reader -->
+    <string name="cd_back">Zurück</string>
+    <string name="cd_settings">Einstellungen</string>
+    <string name="cd_about">Über</string>
+    <string name="cd_new_note">Neue Notiz</string>
+    <string name="cd_add_open">Notiz hinzufügen: Papier, Sprache oder Text</string>
+    <string name="cd_add_close">Schließen</string>
+    <string name="cd_edit">Bearbeiten</string>
+    <string name="cd_delete">Löschen</string>
+    <!-- The button that makes the line the cursor is on into a task, or back -->
+    <string name="cd_task_line">Diese Zeile zur Aufgabe machen</string>
+
+    <!-- ============================================================ -->
+    <!-- The list -->
+
+    <string name="list_empty">Noch keine Notizen.</string>
+    <string name="list_folder_gone">Der Notizordner lässt sich nicht öffnen. Er wurde vielleicht verschoben oder gelöscht, liegt auf einer entnommenen Speicherkarte, oder Memo darf nicht mehr hinein. Hier wurde nichts gelöscht.</string>
+    <string name="list_folder_choose_again">Ordner erneut wählen</string>
+    <string name="list_none_here">Nichts hier.</string>
+    <string name="cd_search">Suchen</string>
+    <string name="list_search_hint">Notizen durchsuchen</string>
+    <!-- The line above the list: what it shows, then the order, e.g. "All notes · newest first" -->
+    <string name="view_show">Anzeigen</string>
+    <string name="view_order">Reihenfolge</string>
+    <string name="view_all">Alle Notizen</string>
+    <string name="view_lists">Listen</string>
+    <string name="view_voice">Sprachnotizen</string>
+    <string name="view_scans">Scans</string>
+    <string name="view_archive">Archiv</string>
+    <string name="view_trash">Papierkorb</string>
+    <string name="trash_title">Papierkorb</string>
+    <string name="trash_empty">Papierkorb leeren</string>
+    <plurals name="trash_empty_confirm">
+        <item quantity="one">%d Notiz löschen – noch einmal tippen</item>
+        <item quantity="other">%d Notizen löschen – noch einmal tippen</item>
+    </plurals>
+    <plurals name="trash_rule">
+        <item quantity="one">Notizen bleiben hier %d Tag nach dem Löschen. Ältere werden beim Start der App endgültig entfernt.</item>
+        <item quantity="other">Notizen bleiben hier %d Tage nach dem Löschen. Ältere werden beim Start der App endgültig entfernt.</item>
+    </plurals>
+    <string name="trash_none">Der Papierkorb ist leer.</string>
+    <string name="trash_deleted">Gelöscht: %s</string>
+    <string name="trash_restore">Wiederherstellen</string>
+    <string name="trash_forever">Endgültig löschen</string>
+    <string name="trash_forever_confirm">Endgültig löschen – noch einmal tippen</string>
+    <string name="view_oldest">älteste zuerst</string>
+    <string name="view_oldest_choice">Älteste zuerst</string>
+    <string name="cd_archive">Archivieren</string>
+    <string name="cd_unarchive">Aus dem Archiv holen</string>
+    <string name="view_shared">Geteilt</string>
+    <!-- Heading over the notes' folders in the choice of what the list shows -->
+    <string name="view_folders">Ordner</string>
+    <!-- First row of the list inside a folder; %1$s is the folder above, e.g. "Up to Garden" -->
+    <string name="list_up">Hinauf zu %1$s</string>
+    <string name="list_up_all">Hinauf zu allen Notizen</string>
+    <!-- Under a folder's name in the list -->
+    <plurals name="list_folder">
+        <item quantity="one">Ordner · %d Notiz</item>
+        <item quantity="other">Ordner · %d Notizen</item>
+    </plurals>
+    <string name="view_newest">neueste zuerst</string>
+    <string name="view_by_title">nach Titel</string>
+    <!-- The same two, as choices in the picker -->
+    <string name="view_newest_choice">Neueste zuerst</string>
+    <string name="view_by_title_choice">Nach Titel</string>
+    <string name="sync_unreachable">Der Server war nicht erreichbar. Dies sind die Kopien auf diesem Telefon; sie gehen hoch, sobald er wieder erreichbar ist.</string>
+    <string name="sync_signed_out">Der Server hat dieses Telefon abgelehnt. Melde dich in den Einstellungen erneut an.</string>
+    <string name="sync_plain_http">Nicht synchronisiert: Die Serveradresse beginnt mit http:// und liegt im Internet, dein Passwort würde also ungeschützt übertragen. Ändere sie in den Einstellungen auf eine https://-Adresse. Hier ist nichts verloren gegangen.</string>
+    <!-- %1$s is whatever the server or the network said -->
+    <string name="sync_failed">Die letzte Synchronisierung brach unterwegs ab: %1$s</string>
+    <string name="sync_server_folder_empty">Nicht synchronisiert: Der Notizordner auf dem Server ist leer, obwohl die Notizen hier von dort kamen; hier wurde also nichts gelöscht.</string>
+    <string name="sync_path_refused">Nicht synchronisiert: Der Server nannte eine Datei außerhalb des Notizordners, sie wurde deshalb nicht geschrieben. Hier ist nichts verloren gegangen.</string>
+    <!-- Added after the sync line when a sign-out, a new folder or a new server was held back for it -->
+    <string name="sync_held">Damit die Notizen hier nicht freigegeben werden: Die Abmeldung oder der Ordner- bzw. Serverwechsel wird erst nach einer erfolgreichen Synchronisierung ausgeführt, oder verschiebe sie in den Einstellungen in einen Ordner auf diesem Telefon.</string>
+    <string name="held_not_synced">Nicht ausgeführt: Die letzte Synchronisierung ging nicht durch, daher wurden die Notizen auf diesem Telefon behalten. Die Liste nennt den Grund.</string>
+    <string name="held_server_folder_empty">Nicht ausgeführt: Der Notizordner auf dem Server ist leer. Wähle in der Liste, ob diese Notizen dorthin hochgeladen oder auf diesem Telefon behalten werden sollen.</string>
+    <string name="sync_send_up">Diese Notizen in den leeren Ordner hochladen</string>
+    <string name="sync_keep_here">Auf diesem Telefon behalten</string>
+
+    <!-- ============================================================ -->
+    <!-- A note -->
+
+    <string name="note_title_hint">Titel</string>
+    <string name="note_body_hint">Notiz</string>
+    <!-- At the foot of a list: type here and press done to add a task -->
+    <string name="note_add_item">Eintrag hinzufügen</string>
+    <!-- Under a note's list: how an item gets from the note to the Tasks tab -->
+    <string name="note_items_hint">Halte einen Eintrag gedrückt, um eine Erinnerung zu setzen oder ihn zu den Aufgaben zu verschieben. Einträge bleiben in der Notiz, bis du das tust.</string>
+    <string name="note_delete_confirm">Löschen – noch einmal tippen</string>
+    <!-- The three dots on a note, which open a short menu -->
+    <string name="cd_more">Mehr</string>
+    <!-- In that menu: opens a calendar app's new event with the note's title and words -->
+    <string name="note_remind">Erinnere mich…</string>
+    <!-- In that menu: hands the note's title and words to another app, by Android's share sheet -->
+    <string name="note_send">Senden…</string>
+    <string name="note_move">In Ordner verschieben…</string>
+    <string name="note_move_heading">Diese Notiz verschieben nach</string>
+    <string name="note_move_use">In diesen Ordner verschieben</string>
+    <string name="note_moved">Verschoben nach %1$s</string>
+    <string name="calendar_would_not_take_it">Der Kalender hat sie nicht übernommen. Der Notiztext wird stattdessen kopiert, zum Einfügen an beliebiger Stelle.</string>
+    <string name="no_app_for_that">Keine App auf diesem Telefon kann das öffnen.</string>
+    <string name="signin_plain_http">Diese Adresse beginnt mit http:// und liegt im Internet, deine Anmeldung würde also ungeschützt übertragen. Verwende eine https://-Adresse oder eine Adresse in deinem Heimnetz oder VPN.</string>
+    <string name="mic_denied">Das Mikrofon ist für Memo ausgeschaltet, es kann daher nicht aufnehmen. Du kannst es erlauben, wenn du wieder auf Aufnehmen tippst.</string>
+    <string name="mic_denied_settings">Das Mikrofon ist für Memo ausgeschaltet, es kann daher nicht aufnehmen. Android fragt nicht noch einmal: Schalte Mikrofon in den App-Einstellungen ein.</string>
+    <string name="mic_open_settings">App-Einstellungen öffnen</string>
+    <string name="note_remind_none">Keine Kalender-App auf diesem Telefon hat sie übernommen.</string>
+
+    <!-- ============================================================ -->
+    <!-- First run -->
+
+    <string name="setup_where">Wo sollen Notizen gespeichert werden?</string>
+    <string name="setup_nextcloud">Nextcloud</string>
+    <string name="setup_nextcloud_note">In deiner Nextcloud und auf diesem Telefon gespeichert. Sie öffnen sich ohne Signal, und Notizen können mit anderen Personen in derselben Nextcloud geteilt werden.</string>
+    <string name="setup_webdav">Ein WebDAV-Server</string>
+    <string name="setup_webdav_note">Auf einem beliebigen Server oder Speicherdienst mit WebDAV und auf diesem Telefon gespeichert. Sie öffnen sich ohne Signal; Teilen mit anderen ist nur mit Nextcloud möglich.</string>
+    <string name="setup_folder">Ein Ordner auf diesem Telefon</string>
+    <string name="setup_folder_note">Einfache Dateien in einem Ordner deiner Wahl. Synchronisiert eine andere App diesen Ordner, etwa Syncthing oder Obsidian, gehen die Notizen dorthin, wohin sie sie bringt.</string>
+
+    <!-- ============================================================ -->
+    <!-- Signing in -->
+
+    <string name="signin_title">Nextcloud</string>
+    <string name="signin_address">Serveradresse</string>
+    <string name="signin_go">Anmelden</string>
+    <!-- The phone's one Nextcloud account, held by Home (sync/HomeAccount.kt). -->
+    <string name="home_account_use">Nextcloud-Konto des Telefons verwenden</string>
+    <string name="home_account_in_use">%1$s auf %2$s, von Home.</string>
+    <string name="home_account_stop">Nicht mehr verwenden</string>
+    <string name="home_account_signed_out">Home ist von Nextcloud abgemeldet, diese App daher auch. Deine %1$s bleiben auf dem Telefon.</string>
+    <!-- What stays on the phone, in home_account_signed_out. -->
+    <string name="home_account_kept">Notizen und Aufgaben</string>
+    <string name="signin_opening">Server wird gefragt…</string>
+    <string name="signin_no_browser">Dieses Telefon hat keinen Browser. Öffne die folgende Adresse auf einem Computer oder einem anderen Telefon und melde dich dort an. Dieses Telefon übernimmt es von selbst.</string>
+    <string name="signin_waiting">Melde dich auf der geöffneten Seite an und komm dann hierher zurück.</string>
+    <string name="signin_unreachable">Dieser Server war nicht erreichbar. Prüfe die Adresse und ob dieses Telefon ihn erreichen kann.</string>
+    <string name="signin_not_nextcloud">Diese Adresse hat geantwortet, aber nicht als Nextcloud.</string>
+    <string name="signin_gave_up">Warten abgebrochen. Melde dich wieder an, wenn du bereit bist.</string>
+    <string name="signin_note">Der Browser öffnet die eigene Anmeldeseite deiner Nextcloud, die diesem Telefon ein eigenes Passwort gibt. Dafür wird nur die Serveradresse gebraucht.</string>
+    <string name="signin_user">Benutzername</string>
+    <string name="signin_password">App-Passwort</string>
+    <string name="signin_password_note">Öffne in Nextcloud die persönlichen Einstellungen, dann Sicherheit, und erstelle ein neues App-Passwort für dieses Telefon. Verwende es hier, nicht dein eigenes Passwort: Du kannst es jederzeit widerrufen.</string>
+    <string name="signin_test">Testen</string>
+    <string name="signin_browser">Stattdessen mit dem Browser anmelden</string>
+    <string name="signin_good">Das funktioniert. Nichts wurde gespeichert; tippe auf Anmelden, um es zu speichern.</string>
+    <string name="signin_bad_address">Das ist keine Adresse. Gib den Namen des Servers ein, etwa cloud.example.org.</string>
+    <string name="signin_not_found">Dieser Server wurde nicht gefunden. Prüfe die Schreibweise des Namens.</string>
+    <string name="signin_certificate">Das Zertifikat des Servers ist nicht vertrauenswürdig, es wurde nichts an ihn gesendet. Prüfe die Adresse.</string>
+    <string name="signin_wrong_password">Der Server hat diesen Benutzernamen und dieses Passwort abgelehnt. Verwende ein App-Passwort aus den Sicherheitseinstellungen von Nextcloud.</string>
+    <string name="signin_other">Der Server hat so geantwortet, dass diese App es nicht versteht. Versuche es gleich noch einmal.</string>
+
+    <!-- ============================================================ -->
+    <!-- A WebDAV server -->
+
+    <string name="dav_title">WebDAV-Server</string>
+    <string name="dav_address">Adresse</string>
+    <!-- Under the address field: what kind of address is meant -->
+    <string name="dav_address_note">Die vollständige WebDAV-Adresse, wie der Dienst sie angibt.</string>
+    <string name="dav_user">Benutzername</string>
+    <string name="dav_password">Passwort</string>
+    <!-- The button beside the password that shows or hides what was typed -->
+    <string name="dav_show">Anzeigen</string>
+    <string name="dav_hide">Verbergen</string>
+    <string name="dav_password_note">Wenn der Dienst App-Passwörter anbietet, erstelle eines für dieses Telefon und verwende es hier: Es lässt sich widerrufen, ohne dein eigenes zu ändern.</string>
+    <string name="dav_folder">Ordner auf dem Server</string>
+    <string name="dav_folder_note">Unter der Adresse. Er wird angelegt, wenn er nicht vorhanden ist.</string>
+    <string name="dav_save">Speichern</string>
+    <string name="dav_checking">Server wird gefragt…</string>
+    <string name="dav_ok">OK</string>
+    <string name="dav_unreachable">Unter dieser Adresse hat nichts geantwortet. Prüfe sie und ob dieses Telefon sie erreichen kann.</string>
+    <string name="dav_bad_address">Das ist keine Adresse. Sie beginnt mit https:// und nennt den Server, wie in https://webdav.example.org/files.</string>
+    <string name="dav_refused">Der Server hat diesen Benutzernamen und dieses Passwort abgelehnt.</string>
+    <string name="dav_not_webdav">Diese Adresse hat geantwortet, aber nicht als WebDAV-Ordner. Prüfe die vollständige Adresse, wie der Dienst sie angibt.</string>
+    <string name="dav_certificate">Das Zertifikat des Servers ist nicht vertrauenswürdig, es wurde nichts an ihn gesendet. Prüfe die Adresse; ein Server mit selbst erstelltem Zertifikat kann nicht über https verwendet werden.</string>
+    <!-- %1$s is what the server or the network said -->
+    <string name="dav_failed">Der Server konnte den Ordner nicht anlegen: %1$s</string>
+    <string name="dav_http_title">Einfaches http</string>
+    <string name="dav_http">Über http in einem gewöhnlichen Netz können Notizen und Passwort von allen anderen darin gelesen werden. Für einen Server zu Hause oder über Tailscale ist das in Ordnung; gib einen Server mit https auch als https an.</string>
+    <string name="dav_http_go">http verwenden</string>
+    <string name="dav_http_back">Zurück</string>
+
+    <!-- ============================================================ -->
+    <!-- Settings -->
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_account">Konto</string>
+    <!-- %1$s is a user name, %2$s a server, e.g. "wander on cloud.example.org" -->
+    <string name="settings_account_value">%1$s auf %2$s</string>
+    <string name="settings_signed_out">Nicht angemeldet</string>
+    <string name="settings_remote_folder">Ordner in Nextcloud</string>
+    <string name="settings_remote_folder_note">Unter deinen Dateien. Er wird angelegt, wenn er nicht vorhanden ist.</string>
+    <string name="settings_remote_folder_use">Diesen Ordner verwenden</string>
+    <string name="settings_sync_now">Jetzt synchronisieren</string>
+    <string name="settings_syncing">Wird synchronisiert…</string>
+    <string name="pull_syncing">Wird synchronisiert…</string>
+    <string name="pull_up_to_date">Aktuell</string>
+    <string name="settings_never_synced">Noch nicht synchronisiert</string>
+    <!-- %1$s is a time, e.g. "14:32" -->
+    <string name="settings_synced_at">Zuletzt synchronisiert um %1$s</string>
+    <string name="settings_sign_out">Abmelden</string>
+    <string name="settings_sign_out_confirm">Abmelden – die Kopien auf diesem Telefon gehen, die auf dem Server bleiben; noch einmal tippen</string>
+    <string name="settings_kept">Notizen gespeichert in</string>
+    <string name="settings_new_in">Neue Notizen kommen in</string>
+    <string name="settings_new_top">Den Anfang der Notizen</string>
+    <string name="settings_new_note">Neue Notizen, Sprachnotizen, Scans, Bilder und alles Geteilte werden hier angelegt. Ein neuer Ordner wird mit der ersten Notiz darin erstellt.</string>
+    <string name="settings_new_type">Oder einen neuen Ordner</string>
+    <string name="settings_new_use">Diesen Ordner verwenden</string>
+    <string name="settings_new_bad">Das kann hier kein Ordnername sein.</string>
+    <!-- %1$s is a host, e.g. "A WebDAV server: app.koofr.net" -->
+    <string name="settings_kept_webdav">Ein WebDAV-Server: %1$s</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_dav_folder">Ordner auf dem Server</string>
+    <string name="settings_forget">Diesen Server nicht mehr verwenden</string>
+    <string name="settings_forget_confirm">Nicht mehr verwenden – die Kopien auf diesem Telefon gehen, die auf dem Server bleiben; noch einmal tippen</string>
+    <!-- %1$s is a folder's name, e.g. "Documents" -->
+    <string name="settings_kept_folder">Ein Ordner auf diesem Telefon: %1$s</string>
+    <string name="settings_bring">Diese Notizen mitnehmen</string>
+    <string name="settings_bring_note">Sie werden kopiert, am bisherigen Ort bleiben also alle erhalten.</string>
+    <string name="moving_running">Notizen werden herübergeholt…</string>
+    <!-- %1$d is how many files -->
+    <plurals name="moving_failed">
+        <item quantity="one">%1$d Datei konnte nicht herübergeholt werden. Sie liegt noch dort, wo die Notizen waren.</item>
+        <item quantity="other">%1$d Dateien konnten nicht herübergeholt werden. Sie liegen noch dort, wo die Notizen waren.</item>
+    </plurals>
+
+    <!-- ============================================================ -->
+    <!-- Sharing a note -->
+
+    <string name="cd_share">Teilen</string>
+    <string name="share_title">Teilen</string>
+    <string name="share_loading">Nextcloud wird gefragt…</string>
+    <!-- %1$s is what the server or network said -->
+    <string name="share_problem">Nextcloud konnte das nicht tun: %1$s</string>
+    <string name="share_shared_with">Geteilt mit</string>
+    <string name="share_with">Teilen mit</string>
+    <string name="share_can_edit">Kann bearbeiten</string>
+    <string name="share_can_read">Kann nur lesen</string>
+    <!-- %1$s is a person's name -->
+    <string name="share_stop">Nicht mehr mit %1$s teilen</string>
+    <string name="share_stop_confirm">Nicht mehr mit %1$s teilen – noch einmal tippen</string>
+    <string name="share_nobody">Es gibt niemanden sonst in dieser Nextcloud zum Teilen.</string>
+    <!-- Before a note's preview in the list, when it is shared -->
+    <string name="list_shared">Geteilt</string>
+    <!-- Before a note's preview in the list, when it is pinned to the top -->
+    <string name="list_pinned">Angeheftet</string>
+    <string name="cd_pin">Oben anheften</string>
+    <string name="cd_unpin">Loslösen</string>
+
+    <!-- ============================================================ -->
+    <!-- Voice notes -->
+
+    <!-- Shortcut on a long press of the icon: straight into a recording -->
+    <string name="record_label">Aufnehmen</string>
+    <string name="cd_record">Sprachnotiz aufnehmen</string>
+    <string name="record_title">Aufnahme</string>
+    <string name="record_stop">Stoppen</string>
+    <string name="record_start">Aufnahme starten</string>
+    <string name="record_paused">Pausiert</string>
+    <string name="record_pause">Pausieren</string>
+    <string name="record_resume">Weiter aufnehmen</string>
+    <string name="record_write_down">Gesagtes aufschreiben</string>
+    <string name="quality_title">Aufnahmequalität</string>
+    <string name="quality_speech">Sprache: klein, klar für Stimmen, und was aufgeschrieben wird</string>
+    <string name="quality_full">Voll: Musik und Räume, wie sie klingen, etwa 1 MB pro Minute</string>
+    <string name="record_note">Die Aufnahme läuft auch bei ausgeschaltetem Bildschirm weiter. Stoppen macht daraus eine Notiz.</string>
+    <string name="record_channel">Aufnahme</string>
+    <string name="record_notification">Aufnahme einer Sprachnotiz</string>
+    <!-- The same notification once the recording has stopped: making its note, writing its words -->
+    <string name="record_notification_working">Sprachnotiz wird fertiggestellt</string>
+    <string name="record_notification_model">Sprachmodell wird heruntergeladen</string>
+    <string name="cd_play">Abspielen</string>
+    <string name="cd_pause">Pausieren</string>
+    <!-- %1$s is a length, e.g. "1:05" -->
+    <string name="player_recording">Aufnahme · %1$s</string>
+    <string name="player_missing">Die Aufnahme ist noch nicht hier.</string>
+    <string name="player_cannot_play">Diese Aufnahme kann nicht abgespielt werden.</string>
+    <string name="player_hearing">Wird in Wörter umgewandelt…</string>
+
+    <!-- ============================================================ -->
+    <!-- Scanning paper -->
+
+    <string name="cd_scan">Papier scannen</string>
+    <string name="scan_title">Scannen</string>
+    <plurals name="scan_pages">
+        <item quantity="one">%d Seite</item>
+        <item quantity="other">%d Seiten</item>
+    </plurals>
+    <string name="scan_take">Foto aufnehmen</string>
+    <string name="scan_another">Seite hinzufügen</string>
+    <string name="scan_choose">Bereits aufgenommenes Bild verwenden</string>
+    <string name="scan_done">Fertig</string>
+    <string name="scan_corners">Ziehe die Ecken auf die Ecken der Seite.</string>
+    <!-- The button that steps through the three ways a page is kept; it names the one chosen -->
+    <string name="scan_ink">Schwarzweiß</string>
+    <string name="scan_grey">Graustufen</string>
+    <string name="scan_colour">Farbe</string>
+    <string name="scan_keep">Diese Seite behalten</string>
+    <string name="cd_rotate">Ein Viertel nach rechts drehen</string>
+    <string name="scan_working">Wird gerade gerückt…</string>
+    <string name="scan_unreadable">Dieses Bild konnte nicht gelesen werden.</string>
+    <string name="scan_no_camera">Keine Kamera-App auf diesem Telefon nimmt ein Foto für eine andere App auf. Verwende stattdessen ein bereits aufgenommenes Bild.</string>
+    <string name="scan_which_camera">Scans aufnehmen mit</string>
+    <!-- %1$s is a camera app's name; tapping it chooses another -->
+    <string name="scan_camera">Kamera: %1$s</string>
+    <string name="scan_camera_unchosen">noch nicht gewählt</string>
+    <string name="pages_missing">Der Scan ist noch nicht hier.</string>
+    <string name="pages_drawing">Seiten werden gezeichnet…</string>
+    <!-- %1$s is the PDF's file name -->
+    <string name="pages_open">%1$s öffnen</string>
+
+    <!-- ============================================================ -->
+    <!-- Pictures -->
+
+    <!-- Heading of the choice offered when pictures are shared in -->
+    <plurals name="pictures_heading">
+        <item quantity="one">Ein Bild</item>
+        <item quantity="other">%d Bilder</item>
+    </plurals>
+    <plurals name="pictures_new_note">
+        <item quantity="one">Neue Notiz mit dem Bild</item>
+        <item quantity="other">Neue Notiz mit den Bildern</item>
+    </plurals>
+    <plurals name="pictures_scan">
+        <item quantity="one">Scannen</item>
+        <item quantity="other">Scannen, als Seiten eines PDFs</item>
+    </plurals>
+    <string name="picture_missing">Das Bild ist noch nicht hier.</string>
+    <string name="picture_open_elsewhere">In anderer App öffnen</string>
+    <string name="picture_unreadable">Dieses Bild konnte nicht gelesen werden.</string>
+
+    <!-- ============================================================ -->
+    <!-- The language voice notes are heard in -->
+
+    <string name="speech_title">Sprachnotizen erkannt auf</string>
+    <!-- Under the row while the other languages' model downloads: "Deutsch: downloading, 40%" -->
+    <string name="speech_downloading">%1$s: wird heruntergeladen, %2$d%%</string>
+    <string name="speech_failed">%1$s: Der Download wurde nicht abgeschlossen. Tippe, um es erneut zu versuchen.</string>
+    <string name="speech_note">Englisch ist eingebaut. Jede andere Sprache braucht ein zweites Erkennungsmodell von etwa 60 MB, das einmalig über das Internet von Hugging Face heruntergeladen wird. Englisch erneut zu wählen löscht es.</string>
+    <string name="speech_download">Herunterladen (60 MB)</string>
+    <string name="speech_ask">Modell für %1$s herunterladen?</string>
+
+    <!-- ============================================================ -->
+    <!-- On the lock screen, through the Glance app -->
+
+    <string name="settings_lock_screen">Heute und angeheftete Notizen auf dem Sperrbildschirm</string>
+    <!-- Under that switch while Glance, which draws the lock screen, is not on the phone -->
+    <string name="settings_lock_screen_needs">Benötigt Glance, das nicht auf diesem Telefon ist</string>
+    <!-- Always under the lock-screen switch: what it does and what it needs -->
+    <string name="settings_lock_screen_what">Übergibt, was heute fällig ist, und deine angehefteten Notizen, jeweils mit ihren offenen Einträgen, an Glance, eine separate App, die den Sperrbildschirm zeichnet. Ohne sie bewirkt dieser Schalter nichts.</string>
+    <string name="glance_disabled">Glance ist installiert, aber in den App-Einstellungen des Telefons ausgeschaltet.</string>
+    <string name="glance_ready_off">Glance ist installiert und eingeschaltet. Dieser Schalter ist aus, es wird also nichts übergeben.</string>
+    <plurals name="glance_ready_pinned">
+        <item quantity="one">Glance ist installiert und eingeschaltet. %1$d angeheftete Notiz wird übergeben.</item>
+        <item quantity="other">Glance ist installiert und eingeschaltet. %1$d angeheftete Notizen werden übergeben.</item>
+    </plurals>
+    <!-- Settings, with the notes in a folder and Syncthing-Fork on the phone: a switch -->
+    <string name="settings_wake_syncthing">Syncthing-Fork wecken, wenn Memo geöffnet wird</string>
+    <!-- Under that switch: the Syncthing-Fork setting it needs, named as Syncthing-Fork names it -->
+    <string name="settings_wake_syncthing_note">So kommen am Computer erstellte Notizen an, ohne dass Syncthing-Fork geöffnet wird. Es reagiert nur, wenn Einstellungen › Verhalten › Dienststeuerung per Broadcast eingeschaltet ist.</string>
+    <!-- Settings, on a Kompakt with the notes in a folder. %1$s is the app or apps that carry the folder, e.g. "Syncthing-Fork" -->
+    <string name="settings_duraspeed">Die DuraSpeed-Einstellung des Telefons kann %1$s bei ausgeschaltetem Bildschirm anhalten; dann warten am Computer erstellte Notizen, bis du es öffnest. Öffne DuraSpeed, tippe auf Öffnen und schalte %1$s ein.</string>
+    <string name="settings_duraspeed_reminders">Die DuraSpeed-Einstellung des Telefons kann Memo bei ausgeschaltetem Bildschirm anhalten; dann klingeln seine Erinnerungen nicht. Öffne DuraSpeed, tippe auf Öffnen und schalte Memo ein.</string>
+    <string name="settings_duraspeed_both">Die DuraSpeed-Einstellung des Telefons kann Memo und %1$s bei ausgeschaltetem Bildschirm anhalten: dann klingeln Erinnerungen nicht, und am Computer erstellte Notizen warten, bis du es öffnest. Öffne DuraSpeed, tippe auf Öffnen und schalte Memo und %1$s ein.</string>
+    <string name="settings_duraspeed_open">DuraSpeed öffnen</string>
+    <!-- Under the DuraSpeed row: pressing it says the app is now switched on there, and the row folds away -->
+    <string name="settings_duraspeed_done">Es ist eingeschaltet</string>
+    <!-- Joins two app names in the DuraSpeed row: "Syncthing-Fork and Obsidian" -->
+    <string name="settings_duraspeed_and">%1$s und %2$s</string>
+    <string name="lock_heading">Notizen</string>
+    <!-- A pinned list on the lock screen whose items there is no more room to list: "Groceries · 3 to do" -->
+    <plurals name="lock_left">
+        <item quantity="one">%1$s · %2$d offen</item>
+        <item quantity="other">%1$s · %2$d offen</item>
+    </plurals>
+    <!-- A pinned list with everything ticked -->
+    <string name="lock_all_done">%1$s · alles erledigt</string>
+    <!-- Under a pinned note's first open items on the lock screen -->
+    <plurals name="lock_items_more">
+        <item quantity="one">und %1$d weiterer</item>
+        <item quantity="other">und %1$d weitere</item>
+    </plurals>
+    <!-- Under Today's first rows on the lock screen -->
+    <plurals name="lock_today_more">
+        <item quantity="one">und %1$d weiterer</item>
+        <item quantity="other">und %1$d weitere</item>
+    </plurals>
+
+    <!-- ============================================================ -->
+    <!-- A file opened from another app -->
+
+    <string name="outside_keep">In Memo behalten</string>
+    <string name="outside_unreadable">Diese Datei konnte nicht gelesen werden.</string>
+
+    <!-- ============================================================ -->
+    <!-- Using the notes with Obsidian on a computer -->
+
+    <string name="obsidian_title">Mit Obsidian verwenden</string>
+    <string name="obsidian_intro">Ein Obsidian-Vault ist ein Ordner mit Markdown-Dateien, und genauso speichert Memo seine Notizen. Es braucht nur einen Weg, dieselben Dateien auf den Computer zu bekommen.</string>
+    <!-- Shown only while the notes are in a folder on the phone. %1$s is a place, e.g. "Documents/Notes on this phone\'s storage" -->
+    <string name="obsidian_copy_heading">Von Hand kopieren</string>
+    <string name="obsidian_copy">Die Notizen sind einfache .md-Dateien in %1$s. Verbinde das Telefon per USB mit einem Computer, kopiere diesen Ordner hinüber und öffne ihn dann als Vault: keine Synchronisierung und nichts zu installieren.</string>
+    <string name="obsidian_copy_place">%1$s im Speicher dieses Telefons</string>
+    <string name="obsidian_copy_unknown">den Ordner deiner Wahl</string>
+    <string name="obsidian_webdav_heading">Ein WebDAV-Dienst</string>
+    <string name="obsidian_webdav">Speichere die Notizen auf einem WebDAV-Dienst wie Koofr, der bis 10 GB kostenlos ist und App-Passwörter für WebDAV vergibt. Seine Desktop-App hält einen Ordner auf dem Computer mit dem auf dem Dienst gleich, und dieser Ordner öffnet sich als Vault.</string>
+    <string name="obsidian_davx5_heading">Ein DAVx5-Einhängepunkt</string>
+    <string name="obsidian_davx5">Wenn du DAVx5 bereits nutzt, legen seine WebDAV-Einhängepunkte einen WebDAV-Ordner in der Ordnerauswahl des Telefons an, und Memo kann seine Notizen dort als Ordner auf diesem Telefon speichern. Der Einhängepunkt liest beim Öffnen von Dateien vom Server, es gibt also keine Kopie zum Öffnen ohne Signal und kein Zusammenführen der Änderungen zweier Personen; ein in Memo selbst gewählter WebDAV-Server hält eine Kopie hier und führt zusammen.</string>
+    <string name="obsidian_syncthing_heading">Syncthing</string>
+    <string name="obsidian_syncthing">Installiere Syncthing-Fork auf dem Telefon und Syncthing auf dem Computer und synchronisiere einen Ordner auf dem Telefon mit einem auf dem Computer, ohne Server dazwischen. Speichere die Notizen im Ordner des Telefons und öffne den des Computers als Vault; beide müssen eingeschaltet sein, damit Änderungen hinübergehen. Obsidian schreibt .obsidian/workspace.json ständig neu, füge daher auf beiden Seiten das Ignorier-Muster .obsidian/workspace* in Syncthing hinzu, sonst entstehen Konfliktkopien.</string>
+    <string name="obsidian_nextcloud_heading">Nextcloud</string>
+    <string name="obsidian_nextcloud">Speichere die Notizen in deiner Nextcloud und lass die Nextcloud-Desktop-App den Ordner auf dem Computer halten. Öffne diesen Ordner als Vault.</string>
+    <string name="obsidian_sync_heading">Obsidian Sync</string>
+    <string name="obsidian_sync">Obsidians eigene kostenpflichtige Synchronisierung über Obsidian auf dem Telefon. Öffne den synchronisierten Vault dort einmal, verschiebe ihn unter Vaults verwalten in einen Ordner wie Dokumente und speichere die Notizen in diesem Ordner.</string>
+
+    <!-- ============================================================ -->
+    <!-- About -->
+
+    <string name="about_title">Memo %1$s</string>
+    <string name="about_privacy_heading">Datenschutz</string>
+    <string name="about_privacy">Deine Notizen, Listen, Aufnahmen und Scans bleiben auf diesem Telefon oder gehen dorthin, wohin du sie gelegt hast: einen Ordner auf dem Telefon, deine eigene Nextcloud oder einen von dir genannten WebDAV-Server. Die App verbindet sich nur mit den Servern, die du eingerichtet hast, und einmalig mit Hugging Face, wenn du ein Sprachmodell für eine andere Sprache wählst. Deine Anmeldedaten bleiben auf diesem Telefon. An den Hersteller der App wird nichts gesendet. „Die Lamas füttern“ in Über öffnet eine Spendenseite (square.link) in deinem Browser, und nur wenn du darauf tippst. Die App sendet dorthin nichts; wenn du spendest, wird die Zahlung auf dieser Seite von Square abgewickelt, nicht von dieser App.</string>
+    <string name="about_privacy_voice">Das Mikrofon wird nur während der Aufnahme verwendet, und Aufnahmen werden auf diesem Telefon in Wörter umgewandelt. Für eine andere Sprache als Englisch wird das Sprachmodell einmalig von Hugging Face heruntergeladen, wenn du sie wählst; nichts von dem, was du aufgenommen hast, wird gesendet. Erinnerungen klingeln nur auf diesem Telefon. Eine gelöschte Notiz wird 7 Tage in einem verborgenen Ordner neben deinen Notizen aufbewahrt und dann entfernt. Eine gesperrte Notiz bleibt nur auf diesem Telefon, mit deiner PIN verschlüsselt: Sie wird nie synchronisiert, nie an Desktop Sync ausgeliefert und nie auf dem Sperrbildschirm gezeigt, und ohne die PIN kann sie niemand öffnen.</string>
+    <string name="about_privacy_desktop">Desktop Sync ist aus, bis du es einschaltest. Solange es an ist, liefert dieses Telefon deine Notizen und Aufgaben direkt an einen Browser in deinem VPN oder Heimnetz, das den Link oder Code hat, ohne Server dazwischen. Die Seite verwendet einfaches http, nicht https: Über Tailscale oder ein anderes VPN verschlüsselt der Tunnel sie, in einem gewöhnlichen Heimnetz könnten andere darin sie lesen. Es startet nie von selbst, und nichts von dem, was du geschrieben hast, wird protokolliert.</string>
+    <string name="about_privacy_close">Es gibt keine Werbung, keine Analysen und kein Tracking. Die App erstellt keine Sicherungen und hat keinen Export: Deine Notizen sind bereits Dateien an dem Ort, den du gewählt hast; um eine Kopie zu behalten, kopiere sie von dort.</string>
+    <string name="about_terms_heading">Bedingungen</string>
+    <string name="about_terms">Diese App ist freie Software unter der GNU General Public License, nur Version 3. Sie kommt ohne Gewährleistung: Verwende sie auf eigenes Risiko. Eine Spende über „Die Lamas füttern“ ist freiwillig und schaltet nichts frei: Die App ist mit und ohne gleich.</string>
+    <string name="about_feed_the_llamas">Die Lamas füttern</string>
+    <string name="about_no_browser_address">Es ist kein Browser installiert. Die Adresse lautet %1$s.</string>
+    <string name="about_close">Schließen</string>
+    <string name="about_blurb">Notizen, Listen, Sprachnotizen und gescannte Seiten, gespeichert als einfache Markdown-Dateien auf diesem Telefon oder in deiner eigenen Nextcloud. Sie gehen nur an den Ort, den du für sie eingerichtet hast.</string>
+
+    <!-- Reminders: set from a note's ⋮ or a list item's long press, rung by this phone -->
+    <string name="remind_channel">Erinnerungen</string>
+    <string name="remind_channel_about">Auf diesem Telefon für Notizen und Listeneinträge gesetzte Erinnerungen.</string>
+    <!-- On the lock screen, in place of the note's words -->
+    <string name="remind_public_title">Erinnerung</string>
+    <string name="remind_done">Fertig</string>
+    <string name="remind_snooze">%1$d Min. später</string>
+    <!-- An item's reminder: "In Groceries · 17:00" -->
+    <string name="remind_in_note">In %1$s · %2$s</string>
+    <string name="remind_late_stopped">Sie konnte nicht pünktlich klingeln: Memo wurde beendet (%1$s).</string>
+    <string name="remind_late">Sie konnte nicht pünktlich klingeln: Das Telefon war aus oder Memo wurde beendet.</string>
+    <string name="remind_screen_title">Erinnerung</string>
+    <string name="remind_close">Schließen</string>
+    <string name="remind_today">Heute</string>
+    <string name="remind_yesterday">Gestern</string>
+    <string name="remind_tomorrow">Morgen</string>
+    <string name="remind_day">Tag</string>
+    <string name="remind_time">Uhrzeit</string>
+    <string name="remind_this_phone">Sie klingelt auf diesem Telefon, nicht auf einem anderen, auf dem die Notiz liegt.</string>
+    <string name="remind_elsewhere">Diese wurde auf einem anderen Telefon oder Computer gesetzt und klingelt daher nicht auf diesem. Setze sie hier, damit sie auch hier klingelt.</string>
+    <string name="remind_set">Setzen</string>
+    <string name="remind_set_here">Hier klingeln</string>
+    <string name="remind_cancel">Abbrechen</string>
+    <string name="remind_remove">Erinnerung entfernen</string>
+    <string name="remind_exact">Memo darf keine Wecker stellen, eine Erinnerung klingelt daher vielleicht verspätet.</string>
+    <string name="remind_allow">Wecker erlauben</string>
+    <string name="remind_full_screen">Memo darf den Bildschirm nicht füllen, eine Erinnerung weckt daher das Telefon nicht.</string>
+    <string name="remind_allow_full_screen">Vollbild erlauben</string>
+    <string name="remind_notifications_off">Benachrichtigungen sind aus, eine Erinnerung klingelt daher nicht.</string>
+    <string name="remind_allow_notifications">Benachrichtigungen erlauben</string>
+    <string name="remind_past">Diese Zeit ist vorbei.</string>
+    <!-- At the foot of a note's reminder: the old way, a calendar app's new event -->
+    <string name="remind_calendar">Stattdessen zum Kalender hinzufügen</string>
+    <!-- Tasks: Nextcloud task lists over CalDAV, or a list kept on the phone -->
+    <string name="tasks_title">Aufgaben</string>
+    <string name="cd_tasks">Aufgaben</string>
+    <string name="cd_new_task">Neue Aufgabe</string>
+    <string name="cd_delete_task">Aufgabe löschen</string>
+    <string name="cd_rings_here">Klingelt auf diesem Telefon</string>
+    <string name="tasks_on_phone">Auf diesem Telefon</string>
+    <string name="tasks_kept_here">Nur auf diesem Telefon gespeichert</string>
+    <string name="tasks_not_synced">Noch nicht synchronisiert</string>
+    <string name="tasks_synced">Synchronisiert %1$s</string>
+    <string name="tasks_read_only">nur Lesen</string>
+    <string name="tasks_none">Keine Aufgaben. Ein Listeneintrag in einer Notiz bleibt in der Notiz, bis du ihn gedrückt hältst und Zu Aufgaben verschieben wählst.</string>
+    <string name="tasks_all_done">Alles hier ist erledigt.</string>
+    <string name="today_heading">Heute</string>
+    <string name="today_add">Für heute hinzufügen</string>
+    <string name="today_overdue">Überfällig · %1$s</string>
+    <string name="today_move_title">Verschieben nach</string>
+    <string name="today_tomorrow">Morgen</string>
+    <string name="today_next_week">Nächste Woche</string>
+    <string name="today_pick">Tag wählen…</string>
+    <string name="cd_today_note_reminder">Notizerinnerung</string>
+    <string name="lock_today">Heute</string>
+    <string name="tasks_done_show">Erledigt · %1$d</string>
+    <string name="tasks_done_hide">Erledigt · %1$d · ausblenden</string>
+    <string name="tasks_clear_done">Erledigte Aufgaben löschen</string>
+    <plurals name="tasks_clear_done_confirm">
+        <item quantity="one">%1$d erledigte Aufgabe löschen – noch einmal tippen</item>
+        <item quantity="other">Alle %1$d erledigten Aufgaben löschen – noch einmal tippen</item>
+    </plurals>
+    <!-- Said when a note could not be written to its folder; the text stays in the editor -->
+    <string name="note_not_saved">Diese Notiz konnte gerade nicht gespeichert werden. Was du geschrieben hast, ist noch hier.</string>
+    <!-- Back was pressed on a note that could not be saved -->
+    <string name="note_not_saved_back">Diese Notiz konnte gerade nicht gespeichert werden. Was du geschrieben hast, ist noch hier; drücke erneut Zurück, um sie ohne zu verlassen.</string>
+    <!-- Archive, move, pin or delete on a note when the notes folder would not take it -->
+    <string name="note_not_done">Das konnte gerade nicht ausgeführt werden: Der Notizordner hat es nicht angenommen.</string>
+    <string name="note_unreadable">Diese Notiz konnte gerade nicht gelesen werden und wurde daher nicht geöffnet.</string>
+    <string name="scan_not_saved">Der Scan konnte gerade nicht gespeichert werden. Seine Seiten sind noch hier: Drücke erneut Fertig, um es noch einmal zu versuchen.</string>
+    <string name="outside_not_kept">Das konnte gerade nicht als Notiz gespeichert werden.</string>
+    <string name="tasks_unreachable">Nextcloud war nicht erreichbar. Änderungen warten hier und gehen hinaus, sobald es wieder erreichbar ist.</string>
+    <string name="tasks_failed">Einige Listen wurden nicht synchronisiert: %1$s</string>
+    <string name="tasks_move_to_nextcloud">Diese nach %1$s in der Nextcloud verschieben</string>
+    <string name="tasks_move_to_nextcloud_confirm">Nach %1$s verschieben – noch einmal tippen</string>
+    <string name="tasks_delete_list">Diese Liste löschen</string>
+    <string name="tasks_delete_list_empty_confirm">Diese Liste löschen – noch einmal tippen</string>
+    <plurals name="tasks_delete_list_confirm">
+        <item quantity="one">Die Liste und ihre %1$d Aufgabe löschen – noch einmal tippen</item>
+        <item quantity="other">Die Liste und ihre %1$d Aufgaben löschen – noch einmal tippen</item>
+    </plurals>
+    <string name="tasks_delete_list_failed">Die Nextcloud hat die Liste nicht gelöscht. Sie ist noch hier; versuche es erneut, wenn die Nextcloud erreichbar ist.</string>
+    <string name="tasks_new_list">Neue Liste</string>
+    <string name="tasks_new_list_hint">Name</string>
+    <string name="tasks_new_list_make">Anlegen</string>
+    <string name="tasks_new_list_failed">Die Nextcloud hat sie nicht angelegt. Versuche es erneut, wenn sie erreichbar ist.</string>
+    <!-- Kept in a task's notes when the phone and the server both changed one field -->
+    <string name="tasks_conflict_kept">Dieses Telefon hatte %1$s: %2$s</string>
+    <string name="task_untitled">(ohne Titel)</string>
+    <string name="task_title_hint">Aufgabe</string>
+    <string name="task_read_only">Diese Liste wurde mit dir nur zum Lesen geteilt.</string>
+    <string name="task_done">Erledigt</string>
+    <string name="task_field_title">den Titel</string>
+    <string name="task_field_notes">Notizen</string>
+    <string name="task_field_due">Fällig</string>
+    <string name="task_field_priority">Priorität</string>
+    <string name="task_field_list">Liste</string>
+    <string name="task_due_none">Keine</string>
+    <string name="task_due_remove">Kein Fälligkeitsdatum</string>
+    <string name="task_no_time">Keine</string>
+    <string name="task_no_time_choose">Nur der Tag, keine Uhrzeit</string>
+    <string name="task_ring_here">Auf diesem Telefon klingeln, wenn sie fällig ist</string>
+    <string name="task_priority_none">Keine</string>
+    <string name="task_priority_low">Niedrig</string>
+    <string name="task_priority_medium">Mittel</string>
+    <string name="task_priority_high">Hoch</string>
+    <string name="task_repeats_short">Wiederholt sich</string>
+    <string name="task_field_repeat">Wiederholen</string>
+    <string name="task_repeat_never">Nie</string>
+    <string name="task_repeat_other">In einer anderen App festgelegt</string>
+    <string name="task_repeat_every">Alle</string>
+    <string name="task_repeat_unit_days">Tage</string>
+    <string name="task_repeat_unit_weeks">Wochen</string>
+    <string name="task_repeat_unit_months">Monate</string>
+    <string name="task_repeat_unit_years">Jahre</string>
+    <string name="task_repeat_remove">Nicht wiederholen</string>
+    <plurals name="task_repeat_days">
+        <item quantity="one">Jeden Tag</item>
+        <item quantity="other">Alle %d Tage</item>
+    </plurals>
+    <plurals name="task_repeat_weeks">
+        <item quantity="one">Jede Woche</item>
+        <item quantity="other">Alle %d Wochen</item>
+    </plurals>
+    <plurals name="task_repeat_months">
+        <item quantity="one">Jeden Monat</item>
+        <item quantity="other">Alle %d Monate</item>
+    </plurals>
+    <plurals name="task_repeat_years">
+        <item quantity="one">Jedes Jahr</item>
+        <item quantity="other">Alle %d Jahre</item>
+    </plurals>
+    <string name="task_repeats_moves_on">Sie wiederholt sich. Abhaken verschiebt sie auf den nächsten Termin.</string>
+    <string name="task_repeats_finishes">Sie wiederholt sich auf eine Weise, der Memo nicht folgen kann; Abhaken hier schließt sie ab.</string>
+    <!-- On a list item held down: it leaves the note and becomes a task in that list -->
+    <string name="item_to_tasks">Zu Aufgaben verschieben · %1$s</string>
+    <string name="settings_tasks_in">Neue Aufgaben kommen in</string>
+
+    <!-- ============================================================ -->
+    <!-- Desktop Sync: the notes in a browser on a computer, served from this phone -->
+
+    <string name="desktop_title">Desktop Sync</string>
+    <string name="desktop_what">Deine Notizen und Aufgaben in einem Browser auf deinem Computer, über dein VPN. Aus, bis du es einschaltest. Ein Computer wird einmal mit einem Code gekoppelt; er kann unten entfernt werden.</string>
+    <string name="desktop_what_on">An. Dein Computer kann deine Notizen öffnen, solange es an ist.</string>
+    <string name="desktop_show">Link anzeigen</string>
+    <string name="desktop_show_what">Die Adresse und ein Code zum Eintippen am Computer. Wenn du Desktop Sync schon einmal verwendet hast, wird jeder Computer einmal erneut gekoppelt.</string>
+    <string name="desktop_restricted">Android wird das bald beenden</string>
+    <string name="desktop_restricted_what">Memós Akkunutzen ist eingeschränkt, deshalb beendet Android Desktop Sync etwa eine Minute, nachdem du die App verlassen hast. Tippe, um die Einstellungen von Memo zu öffnen, dann Akku, und wähle Uneingeschränkt.</string>
+    <!-- Added after the one above on MuditaOS only, whose app settings have no Battery entry -->
+    <string name="desktop_restricted_mudita">Auf dem Kompakt gibt es dort keinen Akku-Eintrag: Gehe zu Einstellungen, System, Entwickleroptionen, Akku-Manager, und entferne das Häkchen bei Memo.</string>
+    <string name="desktop_stopped">Desktop Sync wurde für dich beendet</string>
+    <string name="desktop_stopped_what">Es konnte nicht starten (%1$s) und ist daher aus. Schalte es ein, um es erneut zu versuchen.</string>
+    <string name="desktop_failed_page">seine Seite fehlt in der App</string>
+    <string name="desktop_vpn_only">Nur VPN</string>
+    <string name="desktop_vpn_only_on">Nur ein Computer in deinem VPN kann es erreichen.</string>
+    <string name="desktop_vpn_only_off">Jeder Computer in deinem Heim- oder Büronetz kann es mit dem Link erreichen. Adressen im Internet oder im Mobilfunknetz werden immer abgelehnt. Die Seite verwendet einfaches http, das nicht verschlüsselt ist: Andere in diesem Netz könnten sie lesen.</string>
+    <string name="desktop_no_vpn">Auf diesem Telefon ist kein VPN aktiv, es kann sich also noch nichts verbinden.</string>
+    <string name="desktop_browsers">Gekoppelte Computer</string>
+    <string name="desktop_browsers_none">Noch keine. Ein Computer erscheint hier, sobald er gekoppelt ist.</string>
+    <string name="desktop_browsers_what">Bis zu %d. Tippe auf einen, um ihn zu entfernen; ein Computer, der 30 Tage nicht verwendet wurde, wird von selbst entfernt.</string>
+    <string name="desktop_browser_used">Zuletzt verwendet %s</string>
+    <string name="desktop_remove_confirm">%s entfernen? Noch einmal tippen.</string>
+    <string name="desktop_remove_all">Alle entfernen</string>
+    <string name="desktop_remove_all_confirm">Alle entfernen: Jeder Computer muss erneut gekoppelt werden. Noch einmal tippen.</string>
+    <string name="desktop_no_address">Es gibt noch keine Netzwerkadresse, unter der dieses Telefon erreichbar ist. Starte dein VPN oder verbinde dich mit WLAN.</string>
+    <string name="desktop_open">Öffne dies auf deinem Computer:</string>
+    <string name="desktop_code">Gib dann diesen Code ein:</string>
+    <string name="desktop_code_lasts">Gilt einmal, für %s</string>
+    <string name="desktop_code_locked">Zu viele falsche Versuche. Schließe dies und öffne es erneut für einen neuen Code.</string>
+    <string name="desktop_code_after">Jeder Computer wird einmal gekoppelt und dann in den Einstellungen aufgeführt. Die Adresse ist kein Geheimnis; der Code schon.</string>
+    <string name="desktop_done">Fertig</string>
+    <string name="desktop_running">Desktop Sync ist an</string>
+    <string name="desktop_stop">Stoppen</string>
+    <!-- %1$s is the phone's address, %2$d the port -->
+    <string name="desktop_listening">Lauscht auf %1$s:%2$d</string>
+    <string name="desktop_waiting">Warte auf ein Netzwerk…</string>
+    <string name="licences_title">Lizenzen</string>
+    <string name="licences_back">Zurück</string>
+    <string name="licences_source_head">Quellcode</string>
+    <string name="licences_no_text">%s braucht hier keinen Lizenztext.</string>
+    <string name="licences_licence">Diese App wird unter der GNU General Public License, nur Version 3, veröffentlicht. Copyright wander wildwood.</string>
+    <string name="licences_full_head">Vollständige Texte</string>
+    <string name="licences_full_gpl">GNU General Public License v3 (vollständiger Text)</string>
+    <string name="licences_full_apache">Apache License 2.0 (vollständiger Text)</string>
+    <string name="licences_full_mpl">Mozilla Public License 2.0 (vollständiger Text)</string>
+    <string name="licences_full_ofl">SIL Open Font License 1.1 (vollständiger Text)</string>
+    <string name="text_size_title">Textgröße</string>
+    <string name="text_size_small">Kleiner</string>
+    <string name="text_size_medium">Standard</string>
+    <string name="text_size_large">Größer</string>
+    <string name="turn_title">Mit dem Telefon seitlich drehen</string>
+    <string name="turn_note">Auf der Seite nutzt Memo den breiten Bildschirm.</string>
+    <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
+    <string name="about_write_to">Schreibe an %1$s</string>
+    <string name="about_no_mail_app">Es ist keine E-Mail-App installiert. Die Adresse lautet %1$s.</string>
+    <string name="about_open_drawer">%1$s öffnen</string>
+    <string name="about_close_drawer">%1$s schließen</string>
+    <string name="about_contact_head">Kontakt</string>
+    <string name="about_links_head">Links</string>
+    <string name="privacy_who_title">Wer wir sind</string>
+    <string name="privacy_who">Diese App wird von wander wildwood gemacht, einem unabhängigen Entwickler: einer Person, keinem Unternehmen. Damit ist wander wildwood Verantwortlicher für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon oder in der Nextcloud bzw. dem WebDAV-Server, den du dafür gewählt hast, es sei denn, du sendest es selbst irgendwohin. Die einzige weitere Anfrage, die die App stellt, ist der oben beschriebene Download des Sprachmodells von Hugging Face, der nichts von dem enthält, was du geschrieben oder aufgenommen hast. Beim Entwickler kommt nichts an.</string>
+    <string name="privacy_contact_title">Wie du uns erreichst</string>
+    <string name="privacy_contact">Schreibe an email@wanderthe.dev, wegen deiner Daten oder allem anderen.</string>
+    <string name="privacy_rights_title">Deine Rechte</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die zu dir gespeicherten Daten verlangen, deren Berichtigung oder Löschung, die Einschränkung oder den Widerspruch gegen ihre Verarbeitung, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzbehörde beschweren. Da die App das, was sie speichert, auf deinem Telefon oder auf einem von dir gewählten Server hält, kannst du das meiste selbst tun: eine Notiz löschen und den Papierkorb in der App leeren, einen gekoppelten Browser in den Einstellungen entfernen, die App-Daten in Androids Einstellungen löschen oder die App deinstallieren. Was Hugging Face beim Herunterladen eines Sprachmodells erhält, regelt dessen eigene Datenschutzerklärung. Ein eigener Server ist deiner: Was er speichert, liegt bei dir.</string>
+    <string name="privacy_basis_title">Rechtsgrundlage und Speicherdauer</string>
+    <string name="privacy_basis">Die App liefert dem Entwickler keine personenbezogenen Daten, daher braucht der Entwickler nach der DSGVO keine Rechtsgrundlage dafür. Was die App auf diesem Telefon tut, tut sie für dich und deinen eigenen Gebrauch. Wenn sie einen Dienst oder Server kontaktiert, tut sie das, um eine von dir genutzte Funktion bereitzustellen (Artikel 6 Absatz 1 Buchstabe b DSGVO).</string>
+    <string name="privacy_kept">Was die App auf diesem Telefon speichert, bleibt, bis du es löschst, die App-Daten in Androids Einstellungen löschst oder die App deinstallierst. Was außerhalb der App gespeichert, geteilt oder synchronisiert wird, bleibt dort, bis es dort entfernt wird. Wie lange ein Dienst oder Server eine Anfrage aufbewahrt, legt fest, wer ihn betreibt.</string>
+    <string name="privacy_home">Wenn Home, der Launcher des Autors, auf dem Telefon ist, folgt die App dessen Dunkelmodus-Schalter. Sie fragt Home nur, ob der Dunkelmodus an ist, und die Antwort bleibt auf dem Telefon.</string>
+    <string name="legal_updated">Zuletzt aktualisiert am 29. Dezember 2026.</string>
+    <!-- /shared-about -->
+    <string name="list_enter_title">Neue Zeile in einer Liste beginnt einen neuen Eintrag</string>
+    <string name="list_enter_note">Drücke die Eingabetaste bei einem leeren Eintrag, um die Liste zu beenden.</string>
+    <string name="selection_entry_title">„Notiz“ im Menü für markierten Text</string>
+    <string name="selection_entry_note">Erscheint, wenn du in einer anderen App Text markierst. Das Teilen an Memo funktioniert in jedem Fall.</string>
+    <string name="settings_dark">Dunkelmodus</string>
+    <string name="page_arrow_previous">Vorherige Seite</string>
+    <string name="page_arrow_next">Nächste Seite</string>
+    <string name="selection_more">Mehr</string>
+    <!-- Locked notes: chosen notes behind a PIN, kept on this phone only (notes/Locked.kt). -->
+    <string name="lock_row_title">Gesperrte Notiz</string>
+    <string name="lock_lock">Sperren</string>
+    <string name="lock_lock_what">Hinter einer PIN, nur auf diesem Telefon. Sie wird nie synchronisiert, und die Kopie auf dem Server wird bei der nächsten Synchronisierung gelöscht.</string>
+    <string name="lock_unlock">Entsperren</string>
+    <string name="lock_unlock_what">Wieder eine gewöhnliche Notiz, an ihrem Ort, und ab jetzt wieder synchronisiert.</string>
+    <string name="lock_open">Öffnen</string>
+    <string name="lock_open_heading">Gib die PIN ein, um diese gesperrte Notiz zu öffnen</string>
+    <string name="lock_lock_heading">Gib die PIN ein, um diese Notiz zu sperren</string>
+    <string name="lock_unlock_heading">Gib die PIN ein, um diese Notiz zu entsperren</string>
+    <string name="lock_pin_hint">PIN</string>
+    <string name="lock_pin_again_hint">Die gleiche PIN noch einmal</string>
+    <string name="lock_pin_shape">Eine PIN hat 4 bis 8 Ziffern.</string>
+    <string name="lock_pin_differ">Die beiden PINs sind nicht gleich.</string>
+    <string name="lock_checking">Wird geprüft…</string>
+    <string name="lock_wrong">Das ist nicht die PIN.</string>
+    <plurals name="lock_wait">
+        <item quantity="one">Zu viele falsche PINs. Versuche es in %d Sekunde erneut.</item>
+        <item quantity="other">Zu viele falsche PINs. Versuche es in %d Sekunden erneut.</item>
+    </plurals>
+    <string name="lock_broken">Der Keystore des Telefons konnte die gesperrten Notizen nicht öffnen, es wurde daher nichts getan.</string>
+    <string name="lock_set_heading">Eine Notiz sperren</string>
+    <string name="lock_set_what">Eine gesperrte Notiz bleibt nur auf diesem Telefon. Sie wird nie mit Nextcloud oder einem WebDAV-Server synchronisiert, nie an Desktop Sync ausgeliefert und nie auf dem Sperrbildschirm gezeigt, und die Suche sieht nicht hinein. Wenn sie jetzt auf einem Server liegt, löscht sie die nächste Synchronisierung dort. Sie öffnet sich nur mit einer PIN aus 4 bis 8 Ziffern, dieselbe für jede gesperrte Notiz.</string>
+    <string name="lock_set_forgotten">Wenn du die PIN vergisst, können die gesperrten Notizen nie wieder geöffnet werden, weder von dir noch von Memo noch von jemand anderem. Es gibt keine Möglichkeit, sie zurückzuholen.</string>
+    <string name="lock_set_go">PIN wählen</string>
+    <string name="lock_set_type">Eine PIN aus 4 bis 8 Ziffern</string>
+    <string name="lock_set_and_lock">PIN setzen und sperren</string>
+    <string name="lock_refused_attachments">Diese Notiz enthält Aufnahmen, Scans oder Bilder. Ihre Dateien blieben daneben lesbar, daher kann sie nicht gesperrt werden. Kopiere ihren Text in eine neue Notiz und sperre diese.</string>
+    <string name="lock_refused_shared">Jemand hat diese Notiz mit dir geteilt. Sie gehört ihm, daher kann sie hier nicht gesperrt werden.</string>
+    <string name="lock_failed">Das konnte gerade nicht gesperrt werden: Der Notizordner hat es nicht angenommen. Die Notiz ist wie zuvor.</string>
+    <string name="lock_gone">Diese Notiz ist nicht mehr da.</string>
+    <string name="lock_unlock_failed">Das konnte gerade nicht entsperrt werden. Sie ist noch gesperrt.</string>
+    <string name="lock_unreadable">Diese gesperrte Notiz konnte nicht gelesen werden.</string>
+    <string name="locked_open_note">Gesperrt: nur auf diesem Telefon. Sie schließt sich, wenn du sie verlässt.</string>
+    <string name="locked_delete_confirm">Endgültig löschen – noch einmal drücken</string>
+    <string name="lock_change_heading">PIN ändern</string>
+    <string name="lock_change_current">Die jetzige PIN</string>
+    <string name="lock_change_new">Die neue PIN</string>
+    <string name="lock_change_done">Ändern</string>
+    <string name="lock_change_changed">Die PIN ist geändert. Gesperrte Notizen öffnen sich mit der neuen.</string>
+    <string name="settings_locked_change">PIN für gesperrte Notizen ändern</string>
+    <plurals name="settings_locked_count">
+        <item quantity="one">%d gesperrte Notiz, nur auf diesem Telefon gespeichert. Ohne die PIN kann sie nicht geöffnet werden.</item>
+        <item quantity="other">%d gesperrte Notizen, nur auf diesem Telefon gespeichert. Ohne die PIN können sie nicht geöffnet werden.</item>
+    </plurals>
+    <string name="settings_locked_delete">PIN vergessen: alle gesperrten Notizen löschen</string>
+    <string name="settings_locked_delete_confirm">Alle gesperrten Notizen und die PIN endgültig löschen – noch einmal drücken</string>
+</resources>
